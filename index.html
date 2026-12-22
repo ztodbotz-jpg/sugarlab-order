@@ -157,8 +157,8 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
   </fieldset>
 
   <fieldset id="q8">
-    <legend>⑧ デザイン・色味のご要望<span class="opt">任意</span></legend>
-    <p class="hint">③〜⑥に入力した「デザインのご希望」も、送信時にこちらへまとめて記載されます。</p>
+    <legend>⑧ その他全体的なデザイン・色味のご要望<span class="opt">任意</span></legend>
+    <p class="hint">③〜⑥に入力した「デザインのご希望」と、④〜⑥の参考画像の番号も、送信時にこちらへまとめて記載されます。</p>
     <textarea id="memo" placeholder="例：全体的に明るめのデザイン"></textarea>
     <div class="img" id="img8"></div>
   </fieldset>
@@ -265,6 +265,7 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
 <script src="guide-img.js"></script>
 <script src="guide-img2.js"></script>
 <script src="guide-img3.js"></script>
+<script src="guide-img4.js"></script>
 
 <script>
 {
@@ -388,7 +389,7 @@ const Q={
   3:{m:'③',s:'キャラ',t:'キャラクター',ph:'例：キャラクターの縁を黒線で囲ってほしい',g:'キャラクター',ex:'truck'},
   4:{m:'④',s:'名前',t:'お名前',ph:'例：画像のような雲柄にしてほしい',g:'お名前',ex:'name'},
   5:{m:'⑤',s:'数字',t:'数字',ph:'例：道路柄にしてほしい',g:'数字',ex:'num'},
-  6:{m:'⑥',s:'プレート',t:'プレート',ph:'例：星形のプレートにしてほしい',g:'メッセージプレート'}};
+  6:{m:'⑥',s:'プレート',t:'プレート',ph:'例：星形のプレートにしてほしい',g:'メッセージプレート',ex:'plate'}};
 const blank=()=>({v:'',size:'',sex:'',stick:false,note:'',imgs:[]});
 const LS={3:[blank()],4:[blank()],5:[blank()],6:[blank()]};
 const OFF={3:'nochar',4:'nonm',5:'nonum',6:'noplate'};
@@ -421,10 +422,10 @@ function drawList(q){
   const it=LS[q];
   $('list'+q).innerHTML=it.map((c,i)=>`
     <div class="ch" data-i="${i}">
-      <div class="top"><b>${Q[q].t}${i+1}</b>${it.length>1?`<button type="button" class="del" data-del="${i}">削除</button>`:''}</div>
+      <div class="top"><b>${Q[q].t}${i+1}個目</b>${it.length>1?`<button type="button" class="del" data-del="${i}">削除</button>`:''}</div>
       ${fields(q,c,i)}
       <div class="img">
-        ${c.imgs.map((u,j)=>`<span class="pic"><i data-tag="${i}" data-j="${j}">${imgLbl(q,i,j)}（${Q[q].s}）</i><img src="${u}" alt="${Q[q].t}${i+1}の参考画像${j+1}"></span><button type="button" class="x" data-rm="${i}" data-j="${j}">外す</button>`).join('')}
+        ${c.imgs.map((u,j)=>`<span class="pic"><i data-tag="${i}" data-j="${j}">${imgLbl(q,i,j)}（${Q[q].s}）</i><img src="${u}" alt="${Q[q].t}${i+1}個目の参考画像${j+1}"></span><button type="button" class="x" data-rm="${i}" data-j="${j}">外す</button>`).join('')}
         <button type="button" class="up" data-pick="${i}">${c.imgs.length?'＋ 画像を追加':'参考画像を追加（任意）'}</button>
       </div>
       <label class="f" for="n${q}_${i}">デザインのご希望（任意）</label>
@@ -466,7 +467,7 @@ $('img8').addEventListener('click',e=>{const d=e.target.dataset;
 // 参考画像：お願いのポップアップ → 画像を選ぶ → トリミング
 let pick=null,cropper=null,rawURL='';
 const openM=id=>$(id).classList.add('open'),closeM=id=>$(id).classList.remove('open');
-const EXS={truck:[window.GUIDE_IMG,'ゴミ収集車をご希望の場合','〇 ゴミ収集車1台だけ'],name:[window.GUIDE_IMG2,'お名前の場合','〇 お名前の部分だけ'],num:[window.GUIDE_IMG3,'数字の場合','〇 数字の部分だけ']};
+const EXS={truck:[window.GUIDE_IMG,'ゴミ収集車をご希望の場合','〇 ゴミ収集車1台だけ'],name:[window.GUIDE_IMG2,'お名前の場合','〇 お名前の部分だけ'],num:[window.GUIDE_IMG3,'数字の場合','〇 数字の部分だけ'],plate:[window.GUIDE_IMG4,'メッセージプレートの場合','〇 プレートの部分だけ']};
 function openGuide(q,i){
   pick={q,i};$('pickfile').value='';
   $('gwhat').textContent=Q[q]?Q[q].g:'デザイン';
@@ -516,23 +517,23 @@ function check(){
   else if(u<ymd(r[0])||u>ymd(r[1]))ok=err('q2',`ご使用予定日は${md(r[0])}〜${md(r[1])}の間で選んでください`);
   const miss=off(3)?[]:LS[3].map((c,i)=>(!c.v.trim()||!c.size)?i:-1).filter(i=>i>=0);
   if(miss.length){miss.forEach(i=>document.querySelector(`#list3 .ch[data-i="${i}"]`).classList.add('bad'));
-    ok=err('q3',`キャラクター${miss.map(i=>i+1).join('・')}の名前とサイズを入力してください`)}
+    ok=err('q3',`キャラクター${miss.map(i=>i+1+'個目').join('・')}の名前とサイズを入力してください`)}
   if(!off(4)){
-    const nn=i=>LS[4].length>1?`お名前${i+1}`:'お名前';
+    const nn=i=>LS[4].length>1?`お名前${i+1}個目`:'お名前';
     const e1=LS[4].findIndex(c=>!c.v.trim()),e2=LS[4].findIndex(c=>c.v.trim()&&!/^[A-Za-zぁ-ゖァ-ヺー・ 　]+$/.test(c.v.trim()));
     if(e1>=0)ok=err('q4',`${nn(e1)}を入力するか、「名前は入れない」にチェックしてください`);
     else if(e2>=0)ok=err('q4',`${nn(e2)}は、アルファベット、またはひらがな・カタカナのみで入力してください`);
     else{const e3=LS[4].findIndex(c=>!c.sex);if(e3>=0)ok=err('q4',`${nn(e3)}の性別を選んでください`)}
   }
   if(!off(5)){
-    const nm=i=>LS[5].length>1?`数字${i+1}`:'数字';
+    const nm=i=>LS[5].length>1?`数字${i+1}個目`:'数字';
     const e1=LS[5].findIndex(c=>!fw(c.v.trim())),e2=LS[5].findIndex(c=>fw(c.v.trim())&&!/^\d+$/.test(fw(c.v.trim())));
     if(e1>=0)ok=err('q5',`${nm(e1)}を入力するか、「数字は入れない」にチェックしてください`);
     else if(e2>=0)ok=err('q5',`${nm(e2)}は数字のみで入力してください`);
   }
   if(!off(6)){
     const e1=LS[6].findIndex(c=>!c.v.trim());
-    if(e1>=0)ok=err('q6',`${LS[6].length>1?`プレート${e1+1}の`:''}メッセージを入力するか、「メッセージプレートは入れない」にチェックしてください`);
+    if(e1>=0)ok=err('q6',`${LS[6].length>1?`プレート${e1+1}個目の`:''}メッセージを入力するか、「メッセージプレートは入れない」にチェックしてください`);
   }
   if(!$('orderer').value.trim())ok=err('q9','ご注文者様のお名前を入力してください');
   const b=$('budget').value;
@@ -543,16 +544,16 @@ function check(){
 function build(){
   const s=pd($('ship').value),u=pd($('use').value),p=$('pref').value;
   // ③：サイズごとにまとめる
-  let l3='なし';
+  let l3='不要';
   if(!off(3)){
     const g=groups3(),l=[];
-    g.forEach(gr=>{gr.idx.forEach(i=>l.push(`・${LS[3][i].v.trim()}${imgTxt(3,i)}`));l.push(`（${gr.size}${gr.idx.length}個）`)});
+    g.forEach(gr=>{gr.idx.forEach(i=>l.push(`・${LS[3][i].v.trim()}`));l.push(`（${gr.size}${gr.idx.length}個${gr.idx.some(i=>LS[3][i].imgs.length)?'　参考画像有':''}）`)});
     if(g.length>1)l.push(`（③の合計${LS[3].length}個）`);
     l3='\n'+l.join('\n');
   }
-  const multi=(q,fmt)=>off(q)?'なし':LS[q].length===1?fmt(LS[q][0])+imgTxt(q,0):'\n'+LS[q].map((c,i)=>'・'+fmt(c)+imgTxt(q,i)).join('\n');
+  const multi=(q,fmt)=>off(q)?'不要':LS[q].length===1?fmt(LS[q][0]):'\n'+LS[q].map(c=>'・'+fmt(c)).join('\n');
   // ③〜⑥のデザインのご希望は⑧にまとめる
-  const notes=[3,4,5,6].flatMap(q=>off(q)?[]:order(q).filter(i=>LS[q][i].note.trim()).map(i=>`・${lbl(q,i)}${LS[q][i].note.trim()}`));
+  const notes=[3,4,5,6].flatMap(q=>off(q)?[]:order(q).filter(i=>LS[q][i].note.trim()||(q>3&&LS[q][i].imgs.length)).map(i=>`・${lbl(q,i)}${LS[q][i].note.trim()}${q>3?imgTxt(q,i):''}`));
   const memo=$('memo').value.trim();
   const i8=img8.length?`（画像${img8.map((u,j)=>lbl8(j)).join('、')}）`:'';
   return ['●フルオーダークッキー●',
@@ -560,7 +561,7 @@ function build(){
     `②${md(u)}${p}（送料${yen(FEE[p])}）`,
     `③${l3}`,
     `④${multi(4,c=>`${c.v.trim()}　${c.sex}`)}`,
-    `⑤${multi(5,c=>fw(c.v.trim())+(c.stick?'（棒付き +110円）':''))}`,
+    `⑤${multi(5,c=>fw(c.v.trim())+(c.stick?'（棒付き）':''))}`,
     `⑥${multi(6,c=>c.v.trim())}`,
     `⑦${$('budget').value?yen(Number($('budget').value)):'なし'}`,
     `⑧${memo||(notes.length?'':'なし')}${i8}${notes.length?'\n'+notes.join('\n'):''}`,
@@ -596,18 +597,22 @@ if(LIFF_ID&&window.liff){
 }
 const imgItems=()=>[...[3,4,5,6].flatMap(q=>off(q)?[]:order(q).flatMap(i=>LS[q][i].imgs.map((u,j)=>({url:u,label:imgLbl(q,i,j)+'（'+Q[q].s+'）'})))),...img8.map((u,j)=>({url:u,label:lbl8(j)+'（デザイン）'}))];
 function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
-function badge(x,label,size){
-  const fs=Math.round(Math.max(30,size*.075));
+// 番号は画像の上に足した白い余白に書く（画像と重ならないように）
+function badge(x,label,fs){
   x.font=`900 ${fs}px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif`;
   const tw=x.measureText(label).width,pad=fs*.45,bw=tw+pad*2,bh=fs*1.45,m=fs*.4;
-  rr(x,m,m,bw,bh,bh*.35);x.fillStyle='#e35d86';x.fill();x.lineWidth=Math.max(3,fs*.1);x.strokeStyle='#fff';x.stroke();
+  rr(x,m,m,bw,bh,bh*.35);x.fillStyle='#e35d86';x.fill();
   x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(label,m+bw/2,m+bh/2+fs*.04);
 }
 function labeled(url,label){
   return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{
     const sc=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*sc),h=Math.round(im.naturalHeight*sc);
-    const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');
-    x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);badge(x,label,Math.max(w,h));res(cv)};im.onerror=rej;im.src=url});
+    const fs=Math.round(Math.max(30,Math.max(w,h)*.075)),band=Math.round(fs*2.25);
+    const cv=document.createElement('canvas'),x=cv.getContext('2d');
+    x.font=`900 ${fs}px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif`;
+    const W=Math.max(w,Math.ceil(x.measureText(label).width+fs*1.7));
+    cv.width=W;cv.height=h+band;
+    x.fillStyle='#fff';x.fillRect(0,0,W,h+band);x.drawImage(im,Math.round((W-w)/2),band,w,h);badge(x,label,fs);res(cv)};im.onerror=rej;im.src=url});
 }
 async function showPreview(){
   $('thumbs').innerHTML='';$('status').textContent='';$('send').disabled=false;doneBatch=0;
