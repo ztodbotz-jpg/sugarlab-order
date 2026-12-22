@@ -120,8 +120,8 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
   <fieldset id="q3">
     <legend>③ キャラクター<span class="req">必須</span></legend>
     <p class="hint">④お名前、⑤数字、⑥メッセージプレートに当てはまらないものは、すべてこちらに入力してください（例：ユニフォーム、ロゴ、車など、キャラクター以外のものも含みます）。いくつでも追加できます。</p>
-    <div id="list3"></div>
-    <button type="button" class="add" id="add3">＋ キャラクターを追加</button>
+    <label class="chk"><input type="checkbox" id="nochar">キャラクターは入れない</label>
+    <div id="wrap3"><div id="list3"></div><button type="button" class="add" id="add3">＋ キャラクターを追加</button></div>
     <p class="msg" id="m3"></p>
   </fieldset>
 
@@ -130,11 +130,6 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
     <p class="hint">アルファベット大文字、またはひらがな・カタカナで入力してください。小文字の場合は、1枚のプレートにまとめてデザインします。複数のお名前も追加できます。</p>
     <label class="chk"><input type="checkbox" id="nonm">名前は入れない</label>
     <div id="wrap4"><div id="list4"></div><button type="button" class="add" id="add4">＋ お名前を追加</button></div>
-    <label class="f">性別</label>
-    <div class="chips">
-      <label><input type="radio" name="sex" id="g1" value="男の子"><span>男の子</span></label>
-      <label><input type="radio" name="sex" id="g2" value="女の子"><span>女の子</span></label>
-    </div>
     <p class="msg" id="m4"></p>
   </fieldset>
 
@@ -163,7 +158,8 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
 
   <fieldset id="q8">
     <legend>⑧ デザイン・色味のご要望<span class="opt">任意</span></legend>
-    <textarea id="memo" placeholder="例：写真のようなデザイン希望"></textarea>
+    <p class="hint">③〜⑥に入力した「デザインのご希望」も、送信時にこちらへまとめて記載されます。</p>
+    <textarea id="memo" placeholder="例：全体的に明るめのデザイン"></textarea>
     <div class="img" id="img8"></div>
   </fieldset>
 
@@ -268,6 +264,7 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
 <script src="config.js"></script>
 <script src="guide-img.js"></script>
 <script src="guide-img2.js"></script>
+<script src="guide-img3.js"></script>
 
 <script>
 {
@@ -390,11 +387,11 @@ $('pref').addEventListener('change',drawCal);
 const Q={
   3:{m:'③',s:'キャラ',t:'キャラクター',ph:'例：キャラクターの縁を黒線で囲ってほしい',g:'キャラクター',ex:'truck'},
   4:{m:'④',s:'名前',t:'お名前',ph:'例：画像のような雲柄にしてほしい',g:'お名前',ex:'name'},
-  5:{m:'⑤',s:'数字',t:'数字',ph:'例：道路柄にしてほしい',g:'数字'},
+  5:{m:'⑤',s:'数字',t:'数字',ph:'例：道路柄にしてほしい',g:'数字',ex:'num'},
   6:{m:'⑥',s:'プレート',t:'プレート',ph:'例：星形のプレートにしてほしい',g:'メッセージプレート'}};
-const blank=()=>({v:'',size:'',stick:false,note:'',img:null});
+const blank=()=>({v:'',size:'',sex:'',stick:false,note:'',imgs:[]});
 const LS={3:[blank()],4:[blank()],5:[blank()],6:[blank()]};
-const OFF={4:'nonm',5:'nonum',6:'noplate'};
+const OFF={3:'nochar',4:'nonm',5:'nonum',6:'noplate'};
 const off=q=>!!OFF[q]&&$(OFF[q]).checked;
 const SIZES=['顔のみ','上半身','全身'];
 const tagAt=(q,k)=>k===0?Q[q].m:Q[q].m+'-'+(k+1);
@@ -408,11 +405,15 @@ function groups3(){
 }
 const order=q=>q==3?groups3().flatMap(g=>g.idx):LS[q].map((c,i)=>i);
 const lbl=(q,i)=>tagAt(q,order(q).indexOf(i));
+// 1枚目は項目の番号、2枚目以降は枝番（例：③-2-2、1つ目の項目は③-1-2）
+const imgLbl=(q,i,j)=>{const k=order(q).indexOf(i);return j===0?tagAt(q,k):(k===0?Q[q].m+'-1':tagAt(q,k))+'-'+(j+1)};
+const lbl8=j=>j===0?'⑧':'⑧-'+(j+1);
+const imgTxt=(q,i)=>LS[q][i].imgs.length?`（画像${LS[q][i].imgs.map((u,j)=>imgLbl(q,i,j)).join('、')}）`:'';
 const hw=v=>v.replace(/[ａ-ｚＡ-Ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
 function fields(q,c,i){
   const inp=(label,ph,extra='')=>`<label class="f" for="v${q}_${i}">${label}</label><input type="text" id="v${q}_${i}" data-k="v" value="${esc(c.v)}" placeholder="${ph}"${extra}>`;
   if(q==3)return inp('キャラクター名・モチーフ','例：くま、ユニフォーム、ロゴ')+`<label class="f">サイズ</label><div class="chips">${SIZES.map(s=>`<label><input type="radio" name="sz${i}" data-k="size" value="${s}"${c.size===s?' checked':''}><span>${s}</span></label>`).join('')}</div>`;
-  if(q==4)return inp('クッキーに入れるお名前','例：HIROYUKI');
+  if(q==4)return inp('クッキーに入れるお名前','例：HIROYUKI')+`<label class="f">性別</label><div class="chips">${['男の子','女の子'].map(s=>`<label><input type="radio" name="sx${i}" data-k="sex" value="${s}"${c.sex===s?' checked':''}><span>${s}</span></label>`).join('')}</div>`;
   if(q==5)return inp('数字','例：3',' inputmode="numeric"')+`<label class="chk"><input type="checkbox" data-k="stick"${c.stick?' checked':''}>棒付きにする（+110円）</label>`;
   return inp('メッセージ','例：HappyBirthday');
 }
@@ -423,20 +424,21 @@ function drawList(q){
       <div class="top"><b>${Q[q].t}${i+1}</b>${it.length>1?`<button type="button" class="del" data-del="${i}">削除</button>`:''}</div>
       ${fields(q,c,i)}
       <div class="img">
-        <button type="button" class="up" data-pick="${i}">${c.img?'画像を変更':'参考画像を追加（任意）'}</button>
-        ${c.img?`<span class="pic"><i data-tag="${i}">${lbl(q,i)}（${Q[q].s}）</i><img src="${c.img}" alt="${Q[q].t}${i+1}の参考画像"></span><button type="button" class="x" data-rm="${i}">画像を外す</button>`:''}
+        ${c.imgs.map((u,j)=>`<span class="pic"><i data-tag="${i}" data-j="${j}">${imgLbl(q,i,j)}（${Q[q].s}）</i><img src="${u}" alt="${Q[q].t}${i+1}の参考画像${j+1}"></span><button type="button" class="x" data-rm="${i}" data-j="${j}">外す</button>`).join('')}
+        <button type="button" class="up" data-pick="${i}">${c.imgs.length?'＋ 画像を追加':'参考画像を追加（任意）'}</button>
       </div>
       <label class="f" for="n${q}_${i}">デザインのご希望（任意）</label>
       <textarea id="n${q}_${i}" data-k="note" placeholder="${Q[q].ph}">${esc(c.note)}</textarea>
     </div>`).join('');
 }
-const updTags=q=>document.querySelectorAll(`#list${q} [data-tag]`).forEach(e=>e.textContent=lbl(q,+e.dataset.tag)+'（'+Q[q].s+'）');
+const updTags=q=>document.querySelectorAll(`#list${q} [data-tag]`).forEach(e=>e.textContent=imgLbl(q,+e.dataset.tag,+e.dataset.j)+'（'+Q[q].s+'）');
 [3,4,5,6].forEach(q=>{
   drawList(q);
   $('list'+q).addEventListener('input',e=>{
     const box=e.target.closest('.ch'),k=e.target.dataset.k;if(!box||!k)return;const c=LS[q][box.dataset.i];
     if(k==='v'){if(q==4){const v=hw(e.target.value);if(v!==e.target.value)e.target.value=v}c.v=e.target.value}
     if(k==='size'){c.size=e.target.value;updTags(q)}
+    if(k==='sex')c.sex=e.target.value;
     if(k==='stick')c.stick=e.target.checked;
     if(k==='note')c.note=e.target.value;
     changed();
@@ -444,27 +446,27 @@ const updTags=q=>document.querySelectorAll(`#list${q} [data-tag]`).forEach(e=>e.
   $('list'+q).addEventListener('click',e=>{
     const d=e.target.dataset;
     if(d.del!=null){LS[q].splice(+d.del,1);drawList(q);changed()}
-    if(d.rm!=null){LS[q][+d.rm].img=null;drawList(q);changed()}
+    if(d.rm!=null){LS[q][+d.rm].imgs.splice(+d.j,1);drawList(q);changed()}
     if(d.pick!=null)openGuide(q,+d.pick);
   });
   $('add'+q).addEventListener('click',()=>{LS[q].push(blank());drawList(q);changed();$(`v${q}_${LS[q].length-1}`).focus()});
   if(OFF[q])$(OFF[q]).addEventListener('change',e=>{$('wrap'+q).style.display=e.target.checked?'none':'';changed()});
 });
-// ⑧の参考画像（1枚・任意）
-let img8=null;
+// ⑧の参考画像（何枚でも・任意）
+let img8=[];
 function drawImg8(){
-  $('img8').innerHTML=`<button type="button" class="up" data-pick="8">${img8?'画像を変更':'参考画像を追加（任意）'}</button>`+
-    (img8?`<span class="pic"><i>⑧（デザイン）</i><img src="${img8}" alt="デザインの参考画像"></span><button type="button" class="x" data-rm="8">画像を外す</button>`:'');
+  $('img8').innerHTML=img8.map((u,j)=>`<span class="pic"><i>${lbl8(j)}（デザイン）</i><img src="${u}" alt="デザインの参考画像${j+1}"></span><button type="button" class="x" data-rm="8" data-j="${j}">外す</button>`).join('')+
+    `<button type="button" class="up" data-pick="8">${img8.length?'＋ 画像を追加':'参考画像を追加（任意）'}</button>`;
 }
 drawImg8();
 $('img8').addEventListener('click',e=>{const d=e.target.dataset;
   if(d.pick==='8')openGuide(8,0);
-  if(d.rm==='8'){img8=null;drawImg8();changed()}});
+  if(d.rm==='8'){img8.splice(+d.j,1);drawImg8();changed()}});
 
 // 参考画像：お願いのポップアップ → 画像を選ぶ → トリミング
 let pick=null,cropper=null,rawURL='';
 const openM=id=>$(id).classList.add('open'),closeM=id=>$(id).classList.remove('open');
-const EXS={truck:[window.GUIDE_IMG,'ゴミ収集車をご希望の場合','〇 ゴミ収集車1台だけ'],name:[window.GUIDE_IMG2,'お名前の場合','〇 お名前の部分だけ']};
+const EXS={truck:[window.GUIDE_IMG,'ゴミ収集車をご希望の場合','〇 ゴミ収集車1台だけ'],name:[window.GUIDE_IMG2,'お名前の場合','〇 お名前の部分だけ'],num:[window.GUIDE_IMG3,'数字の場合','〇 数字の部分だけ']};
 function openGuide(q,i){
   pick={q,i};$('pickfile').value='';
   $('gwhat').textContent=Q[q]?Q[q].g:'デザイン';
@@ -487,8 +489,8 @@ $('pickfile').addEventListener('change',e=>{
   rd.readAsDataURL(f);
 });
 function setImg(url){
-  if(pick.q==8){img8=url;drawImg8()}
-  else if(LS[pick.q][pick.i]){LS[pick.q][pick.i].img=url;drawList(pick.q)}
+  if(pick.q==8){img8.push(url);drawImg8()}
+  else if(LS[pick.q][pick.i]){LS[pick.q][pick.i].imgs.push(url);drawList(pick.q)}
   changed();closeCrop();
 }
 $('cropok').addEventListener('click',()=>{
@@ -512,7 +514,7 @@ function check(){
   else if(!$('pref').value)ok=err('q2','配送先の都道府県を選んでください');
   else if(!u)ok=err('q2','カレンダーからご使用予定日を選んでください');
   else if(u<ymd(r[0])||u>ymd(r[1]))ok=err('q2',`ご使用予定日は${md(r[0])}〜${md(r[1])}の間で選んでください`);
-  const miss=LS[3].map((c,i)=>(!c.v.trim()||!c.size)?i:-1).filter(i=>i>=0);
+  const miss=off(3)?[]:LS[3].map((c,i)=>(!c.v.trim()||!c.size)?i:-1).filter(i=>i>=0);
   if(miss.length){miss.forEach(i=>document.querySelector(`#list3 .ch[data-i="${i}"]`).classList.add('bad'));
     ok=err('q3',`キャラクター${miss.map(i=>i+1).join('・')}の名前とサイズを入力してください`)}
   if(!off(4)){
@@ -520,8 +522,8 @@ function check(){
     const e1=LS[4].findIndex(c=>!c.v.trim()),e2=LS[4].findIndex(c=>c.v.trim()&&!/^[A-Za-zぁ-ゖァ-ヺー・ 　]+$/.test(c.v.trim()));
     if(e1>=0)ok=err('q4',`${nn(e1)}を入力するか、「名前は入れない」にチェックしてください`);
     else if(e2>=0)ok=err('q4',`${nn(e2)}は、アルファベット、またはひらがな・カタカナのみで入力してください`);
+    else{const e3=LS[4].findIndex(c=>!c.sex);if(e3>=0)ok=err('q4',`${nn(e3)}の性別を選んでください`)}
   }
-  if(!$('q4').classList.contains('bad')&&!radio('sex'))ok=err('q4','性別を選んでください');
   if(!off(5)){
     const nm=i=>LS[5].length>1?`数字${i+1}`:'数字';
     const e1=LS[5].findIndex(c=>!fw(c.v.trim())),e2=LS[5].findIndex(c=>fw(c.v.trim())&&!/^\d+$/.test(fw(c.v.trim())));
@@ -540,25 +542,28 @@ function check(){
 
 function build(){
   const s=pd($('ship').value),u=pd($('use').value),p=$('pref').value;
-  const note=c=>c.note.trim()?`\n　ご希望：${c.note.trim()}`:'';
-  const im=(q,i)=>LS[q][i].img?`（画像${lbl(q,i)}）`:'';
   // ③：サイズごとにまとめる
-  const g=groups3();let k=0;const l3=[];
-  g.forEach(gr=>{gr.idx.forEach(i=>{const c=LS[3][i];l3.push(`・${c.v.trim()}${c.img?`（画像${tagAt(3,k)}）`:''}${note(c)}`);k++});
-    l3.push(`（${gr.size}${gr.idx.length}個）`)});
-  if(g.length>1)l3.push(`（③の合計${LS[3].length}個）`);
-  const multi=(q,fmt)=>off(q)?'なし':LS[q].length===1?fmt(LS[q][0])+im(q,0)+note(LS[q][0]):'\n'+LS[q].map((c,i)=>'・'+fmt(c)+im(q,i)+note(c)).join('\n');
-  const sex=radio('sex');
-  const l4=off(4)?`なし　${sex}`:LS[4].length===1?`${LS[4][0].v.trim()}　${sex}${im(4,0)}${note(LS[4][0])}`:sex+multi(4,c=>c.v.trim());
+  let l3='なし';
+  if(!off(3)){
+    const g=groups3(),l=[];
+    g.forEach(gr=>{gr.idx.forEach(i=>l.push(`・${LS[3][i].v.trim()}${imgTxt(3,i)}`));l.push(`（${gr.size}${gr.idx.length}個）`)});
+    if(g.length>1)l.push(`（③の合計${LS[3].length}個）`);
+    l3='\n'+l.join('\n');
+  }
+  const multi=(q,fmt)=>off(q)?'なし':LS[q].length===1?fmt(LS[q][0])+imgTxt(q,0):'\n'+LS[q].map((c,i)=>'・'+fmt(c)+imgTxt(q,i)).join('\n');
+  // ③〜⑥のデザインのご希望は⑧にまとめる
+  const notes=[3,4,5,6].flatMap(q=>off(q)?[]:order(q).filter(i=>LS[q][i].note.trim()).map(i=>`・${lbl(q,i)}${LS[q][i].note.trim()}`));
+  const memo=$('memo').value.trim();
+  const i8=img8.length?`（画像${img8.map((u,j)=>lbl8(j)).join('、')}）`:'';
   return ['●フルオーダークッキー●',
     `①${wd(s)}`,
     `②${md(u)}${p}（送料${yen(FEE[p])}）`,
-    `③\n${l3.join('\n')}`,
-    `④${l4}`,
+    `③${l3}`,
+    `④${multi(4,c=>`${c.v.trim()}　${c.sex}`)}`,
     `⑤${multi(5,c=>fw(c.v.trim())+(c.stick?'（棒付き +110円）':''))}`,
     `⑥${multi(6,c=>c.v.trim())}`,
     `⑦${$('budget').value?yen(Number($('budget').value)):'なし'}`,
-    `⑧${$('memo').value.trim()||'なし'}${img8?'（画像⑧）':''}`,
+    `⑧${memo||(notes.length?'':'なし')}${i8}${notes.length?'\n'+notes.join('\n'):''}`,
     `⑨${$('orderer').value.trim()}`].join('\n');
 }
 
@@ -589,7 +594,7 @@ if(LIFF_ID&&window.liff){
     inLiff=liff.isInClient()&&(!ctx||ctx.type==='utou');
   }).catch(()=>{inLiff=false});
 }
-const imgItems=()=>[...[3,4,5,6].flatMap(q=>off(q)?[]:order(q).filter(i=>LS[q][i].img).map(i=>({url:LS[q][i].img,label:lbl(q,i)+'（'+Q[q].s+'）'}))),...(img8?[{url:img8,label:'⑧（デザイン）'}]:[])];
+const imgItems=()=>[...[3,4,5,6].flatMap(q=>off(q)?[]:order(q).flatMap(i=>LS[q][i].imgs.map((u,j)=>({url:u,label:imgLbl(q,i,j)+'（'+Q[q].s+'）'})))),...img8.map((u,j)=>({url:u,label:lbl8(j)+'（デザイン）'}))];
 function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
 function badge(x,label,size){
   const fs=Math.round(Math.max(30,size*.075));
