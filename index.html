@@ -127,14 +127,16 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
 
   <fieldset id="q4">
     <legend>④ お名前と性別<span class="req">必須</span></legend>
-    <p class="hint">アルファベット大文字、またはひらがな・カタカナで入力してください。小文字は自動で大文字になります。</p>
+    <p class="hint">アルファベット大文字、またはひらがな・カタカナで入力してください。小文字の場合は、1枚のプレートにまとめてデザインします。</p>
     <label class="f" for="nm">クッキーに入れるお名前</label>
     <input type="text" id="nm" placeholder="例：HIROYUKI">
+    <label class="chk"><input type="checkbox" id="nonm">名前は入れない</label>
     <label class="f">性別</label>
     <div class="chips">
       <label><input type="radio" name="sex" id="g1" value="男の子"><span>男の子</span></label>
       <label><input type="radio" name="sex" id="g2" value="女の子"><span>女の子</span></label>
     </div>
+    <div class="img" id="img4"></div>
     <p class="msg" id="m4"></p>
   </fieldset>
 
@@ -143,7 +145,7 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
     <input type="text" id="num" inputmode="numeric" placeholder="例：3">
     <label class="chk"><input type="checkbox" id="nonum">数字は入れない</label>
     <label class="chk"><input type="checkbox" id="stick">棒付きにする（+110円）</label>
-    <div class="img" id="numimg"></div>
+    <div class="img" id="img5"></div>
     <p class="msg" id="m5"></p>
   </fieldset>
 
@@ -151,6 +153,8 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
     <legend>⑥ メッセージプレート<span class="req">必須</span></legend>
     <p class="hint">入力された文字のとおりに作成します。</p>
     <input type="text" id="plate" placeholder="例：HappyBirthday">
+    <label class="chk"><input type="checkbox" id="noplate">メッセージプレートは入れない</label>
+    <div class="img" id="img6"></div>
     <p class="msg" id="m6"></p>
   </fieldset>
 
@@ -164,11 +168,13 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
   <fieldset id="q8">
     <legend>⑧ デザイン・色味のご要望<span class="opt">任意</span></legend>
     <textarea id="memo" placeholder="例：写真のようなデザイン希望"></textarea>
+    <div class="img" id="img8"></div>
   </fieldset>
 
   <fieldset id="q9">
-    <legend>⑨ ご注文者様氏名<span class="opt">任意</span></legend>
+    <legend>⑨ ご注文者様氏名<span class="req">必須</span></legend>
     <input type="text" id="orderer" placeholder="例：大阪花子" autocomplete="name">
+    <p class="msg" id="m9"></p>
   </fieldset>
 
   <button type="submit" id="go">入力内容を確認する</button>
@@ -217,6 +223,13 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
 .sec{background:transparent;border:2px solid var(--line);color:var(--ink);font-size:16px}
 #cropwrap{width:100%;height:min(60vh,420px);background:#111;border-radius:12px;overflow:hidden;margin:0 0 14px}
 #cropimg{display:block;max-width:100%}
+.ex{background:var(--bg);border-radius:14px;padding:12px;margin:0 0 14px}
+.ext{margin:0 0 8px;font-weight:700;font-size:14px}
+.exrow{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;align-items:end}
+.exrow figure{margin:0}
+.exrow img{display:block;width:100%;border-radius:10px;border:2px solid var(--line)}
+.exrow figcaption{font-size:13px;font-weight:900;margin-top:4px;text-align:center}
+.exrow .ng{color:#e23b3b}.exrow .ok{color:#12aa6e}
 #pickfile{position:absolute;opacity:0;width:1px;height:1px}
 @media(min-width:600px){.modal{align-items:center}}
 </style>
@@ -224,12 +237,17 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
   <div class="sheet">
     <h2 id="gt">参考画像を追加する際のお願い</h2>
     <ol>
-      <li>1つのキャラクター・モチーフにつき、画像は1枚でお願いします。</li>
-      <li>作ってほしい部分が大きく、はっきり写っている画像を選んでください。</li>
-      <li>次の画面で、作ってほしい部分だけを囲むようにトリミングしてください。</li>
+      <li>デザインにご希望がなく、お任せの場合は、画像の追加は不要です。</li>
+      <li>次の画面で、作ってほしいキャラクターのデザインだけを囲むようにトリミングしてください。</li>
       <li>画像はあくまで参考です。手作業のため、細部や色味が異なる場合があります。</li>
     </ol>
-    <p class="note">※お願いの文言は仮のものです</p>
+    <div class="ex">
+      <p class="ext">トリミングの例：ゴミ収集車をご希望の場合</p>
+      <div class="exrow">
+        <figure><img id="exng" alt="クッキーが何枚も写った画像（×）"><figcaption class="ng">× 全体が写ったまま</figcaption></figure>
+        <figure><img id="exok" alt="ゴミ収集車1台だけを囲んだ画像（〇）"><figcaption class="ok">〇 ゴミ収集車1台だけ</figcaption></figure>
+      </div>
+    </div>
     <div class="row">
       <input type="file" id="pickfile" accept="image/*">
       <label class="btn pri" for="pickfile">画像を選ぶ</label>
@@ -252,6 +270,7 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script src="config.js"></script>
+<script src="guide-img.js"></script>
 
 <script>
 {
@@ -260,6 +279,7 @@ const CFG=window.SUGARLAB_CONFIG||{};
 const LIFF_ID=CFG.LIFF_ID||'';
 const GAS_URL=CFG.GAS_URL||'';
 const LINE_ID=CFG.LINE_ID||'@503ktiau';
+// ▲▲ 設定ここまで ▲▲
 
 const $=i=>document.getElementById(i);
 const W='日月火水木金土';
@@ -371,7 +391,8 @@ $('pref').addEventListener('change',drawCal);
 
 // ③ キャラクター（いくつでも追加・削除できる）
 const tag=i=>i===0?'③':'③-'+(i+1);
-let chars=[{name:'',size:'',img:null}],cid=0;
+const ctag=i=>tag(i)+'（キャラ）';
+let chars=[{name:'',size:'',note:'',img:null}],cid=0;
 function drawChars(){
   $('chars').innerHTML=chars.map((c,i)=>`
     <div class="ch" data-i="${i}">
@@ -382,14 +403,17 @@ function drawChars(){
       <div class="chips">${['顔のみ','上半身','全身'].map(s=>`<label><input type="radio" name="sz${i}" data-k="size" value="${s}"${c.size===s?' checked':''}><span>${s}</span></label>`).join('')}</div>
       <div class="img">
         <button type="button" class="up" data-pick="${i}">${c.img?'画像を変更':'参考画像を追加（任意）'}</button>
-        ${c.img?`<span class="pic"><i>${tag(i)}</i><img src="${c.img}" alt="キャラクター${i+1}の参考画像"></span><button type="button" class="x" data-rm="${i}">画像を外す</button>`:''}
+        ${c.img?`<span class="pic"><i>${ctag(i)}</i><img src="${c.img}" alt="キャラクター${i+1}の参考画像"></span><button type="button" class="x" data-rm="${i}">画像を外す</button>`:''}
       </div>
+      <label class="f" for="cm${i}">デザインのご希望（任意）</label>
+      <textarea id="cm${i}" data-k="note" placeholder="例：ピンクのリボンをつけてほしい">${esc(c.note)}</textarea>
     </div>`).join('');
 }
 $('chars').addEventListener('input',e=>{
   const box=e.target.closest('.ch');if(!box)return;const c=chars[box.dataset.i],k=e.target.dataset.k;
   if(k==='name')c.name=e.target.value;
   if(k==='size')c.size=e.target.value;
+  if(k==='note')c.note=e.target.value;
   changed();
 });
 $('chars').addEventListener('click',e=>{
@@ -398,19 +422,23 @@ $('chars').addEventListener('click',e=>{
   if(d.rm!=null){chars[+d.rm].img=null;drawChars();changed()}
   if(d.pick!=null)openGuide(+d.pick);
 });
-let numImg=null;
-function drawNumImg(){
-  $('numimg').innerHTML=`<button type="button" class="up" data-pick="num">${numImg?'画像を変更':'参考画像を追加（任意）'}</button>`+
-    (numImg?`<span class="pic"><i>⑤</i><img src="${numImg}" alt="数字の参考画像"></span><button type="button" class="x" data-rm="num">画像を外す</button>`:'');
+// ④⑤⑥⑧の参考画像（各1枚・任意）
+const EX={4:{t:'④',l:'④（名前）',a:'お名前'},5:{t:'⑤',l:'⑤（数字）',a:'数字'},6:{t:'⑥',l:'⑥（プレート）',a:'メッセージプレート'},8:{t:'⑧',l:'⑧（デザイン）',a:'デザイン・色味'}};
+const exImg={4:null,5:null,6:null,8:null};
+function drawEx(n){
+  const u=exImg[n];
+  $('img'+n).innerHTML=`<button type="button" class="up" data-pick="e${n}">${u?'画像を変更':'参考画像を追加（任意）'}</button>`+
+    (u?`<span class="pic"><i>${EX[n].l}</i><img src="${u}" alt="${EX[n].a}の参考画像"></span><button type="button" class="x" data-rm="e${n}">画像を外す</button>`:'');
 }
-$('numimg').addEventListener('click',e=>{const d=e.target.dataset;
-  if(d.pick==='num')openGuide('num');
-  if(d.rm==='num'){numImg=null;drawNumImg();changed()}});
-$('add').addEventListener('click',()=>{chars.push({name:'',size:'',img:null});drawChars();changed();$('cn'+(chars.length-1)).focus()});
+Object.keys(EX).forEach(n=>{drawEx(n);$('img'+n).addEventListener('click',e=>{const d=e.target.dataset;
+  if(d.pick==='e'+n)openGuide('e'+n);
+  if(d.rm==='e'+n){exImg[n]=null;drawEx(n);changed()}})});
+$('add').addEventListener('click',()=>{chars.push({name:'',size:'',note:'',img:null});drawChars();changed();$('cn'+(chars.length-1)).focus()});
 
 // 参考画像：お願いのポップアップ → 画像を選ぶ → トリミング
 let pickIdx=-1,cropper=null,rawURL='';
 const openM=id=>$(id).classList.add('open'),closeM=id=>$(id).classList.remove('open');
+if(window.GUIDE_IMG){$('exng').src=GUIDE_IMG.ng;$('exok').src=GUIDE_IMG.ok}else document.querySelector('.ex').style.display='none';
 function openGuide(i){pickIdx=i;$('pickfile').value='';openM('guide')}
 function closeCrop(){if(cropper){cropper.destroy();cropper=null}closeM('crop')}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{closeM('guide');closeCrop()}));
@@ -425,7 +453,7 @@ $('pickfile').addEventListener('change',e=>{
   };
   rd.readAsDataURL(f);
 });
-function setImg(url){if(pickIdx==='num'){numImg=url;drawNumImg()}else if(chars[pickIdx]){chars[pickIdx].img=url;drawChars()}changed();closeCrop()}
+function setImg(url){if(typeof pickIdx==='string'&&pickIdx[0]==='e'){const n=pickIdx.slice(1);exImg[n]=url;drawEx(n)}else if(chars[pickIdx]){chars[pickIdx].img=url;drawChars()}changed();closeCrop()}
 $('cropok').addEventListener('click',()=>{
   if(!cropper)return setImg(rawURL);
   const cv=cropper.getCroppedCanvas({maxWidth:1600,maxHeight:1600,fillColor:'#fff'});
@@ -434,12 +462,12 @@ $('cropok').addEventListener('click',()=>{
 $('cropraw').addEventListener('click',()=>setImg(rawURL));
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeM('guide');closeCrop()}});
 
-// ④ 名前：小文字・全角英字を半角大文字に
+// ④ 名前：全角英字を半角に（小文字はそのまま）
 $('nm').addEventListener('input',e=>{
-  const v=e.target.value.replace(/[ａ-ｚＡ-Ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).toUpperCase();
+  const v=e.target.value.replace(/[ａ-ｚＡ-Ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
   if(v!==e.target.value)e.target.value=v;
 });
-$('nonum').addEventListener('change',e=>{$('num').disabled=e.target.checked;if(e.target.checked)$('num').value=''});
+[['nonum','num'],['nonm','nm'],['noplate','plate']].forEach(([c,t])=>$(c).addEventListener('change',e=>{$(t).disabled=e.target.checked;if(e.target.checked)$(t).value=''}));
 
 const radio=n=>document.querySelector(`input[name=${n}]:checked`)?.value||'';
 const err=(q,msg)=>{$(q).classList.add('bad');$('m'+q.slice(1)).textContent=msg;return false};
@@ -458,14 +486,15 @@ function check(){
   if(miss.length){miss.forEach(i=>document.querySelector(`.ch[data-i="${i}"]`).classList.add('bad'));
     ok=err('q3',`キャラクター${miss.map(i=>i+1).join('・')}の名前とサイズを入力してください`)}
   const n=$('nm').value.trim();
-  if(!n)ok=err('q4','お名前を入力してください');
-  else if(!/^[A-Zぁ-ゖァ-ヺー・ 　]+$/.test(n))ok=err('q4','アルファベット大文字、またはひらがな・カタカナのみで入力してください');
+  if(!$('nonm').checked&&!n)ok=err('q4','お名前を入力するか、「名前は入れない」にチェックしてください');
+  else if(n&&!/^[A-Za-zぁ-ゖァ-ヺー・ 　]+$/.test(n))ok=err('q4','アルファベット、またはひらがな・カタカナのみで入力してください');
   else if(!radio('sex'))ok=err('q4','性別を選んでください');
   const num=fw($('num').value.trim());
   if(!$('nonum').checked){
     if(!num)ok=err('q5','数字を入力するか、「数字は入れない」にチェックしてください');
     else if(!/^\d+$/.test(num))ok=err('q5','数字のみで入力してください');}
-  if(!$('plate').value.trim())ok=err('q6','メッセージを入力してください');
+  if(!$('noplate').checked&&!$('plate').value.trim())ok=err('q6','メッセージを入力するか、「メッセージプレートは入れない」にチェックしてください');
+  if(!$('orderer').value.trim())ok=err('q9','ご注文者様のお名前を入力してください');
   const b=$('budget').value;
   if(b&&Number(b)<6500)ok=err('q7','ご予算は6,500円以上でお願いします');
   return ok;
@@ -473,19 +502,20 @@ function check(){
 
 function build(){
   const s=pd($('ship').value),u=pd($('use').value),p=$('pref').value;
-  const line=(c,i)=>`${c.name.trim()}　${c.size}${c.img?`（画像${tag(i)}）`:''}`;
+  const line=(c,i)=>`${c.name.trim()}　${c.size}${c.img?`（画像${tag(i)}）`:''}${c.note.trim()?`\n　ご希望：${c.note.trim()}`:''}`;
+  const ex=n=>exImg[n]?`（画像${EX[n].t}）`:'';
   const ch=chars.length===1?line(chars[0],0):'\n'+chars.map((c,i)=>'・'+line(c,i)).join('\n');
   const num=$('nonum').checked?'なし':fw($('num').value.trim());
   return ['●フルオーダークッキー●',
     `①${wd(s)}`,
     `②${md(u)}${p}（送料${yen(FEE[p])}）`,
     `③${ch}`,
-    `④${$('nm').value.trim()}　${radio('sex')}`,
-    `⑤${num}${$('stick').checked?'（棒付き +110円）':''}${numImg?'（画像⑤）':''}`,
-    `⑥${$('plate').value.trim()}`,
+    `④${$('nonm').checked?'なし':$('nm').value.trim()}　${radio('sex')}${ex(4)}`,
+    `⑤${num}${$('stick').checked?'（棒付き +110円）':''}${ex(5)}`,
+    `⑥${$('noplate').checked?'なし':$('plate').value.trim()}${ex(6)}`,
     `⑦${$('budget').value?yen(Number($('budget').value)):'なし'}`,
-    `⑧${$('memo').value.trim()||'なし'}`,
-    `⑨${$('orderer').value.trim()||'なし'}`].join('\n');
+    `⑧${$('memo').value.trim()||'なし'}${ex(8)}`,
+    `⑨${$('orderer').value.trim()}`].join('\n');
 }
 
 $('f').addEventListener('submit',e=>{
@@ -515,7 +545,7 @@ if(LIFF_ID&&window.liff){
     inLiff=liff.isInClient()&&(!ctx||ctx.type==='utou');
   }).catch(()=>{inLiff=false});
 }
-const imgItems=()=>[...chars.map((c,i)=>c.img&&{url:c.img,label:tag(i)}),numImg&&{url:numImg,label:'⑤'}].filter(Boolean);
+const imgItems=()=>[...chars.map((c,i)=>c.img&&{url:c.img,label:ctag(i)}),...[4,5,6,8].map(n=>exImg[n]&&{url:exImg[n],label:EX[n].l})].filter(Boolean);
 function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
 function badge(x,label,size){
   const fs=Math.round(Math.max(30,size*.075));
@@ -579,18 +609,18 @@ $('copy').addEventListener('click',async()=>{
 });
 
 // 入力内容の保持（ページ更新時に復元。画像は除く）
-const IDS=['ship','pref','use','nm','num','nonum','stick','plate','budget','memo','orderer'];
+const IDS=['ship','pref','use','nm','nonm','num','nonum','stick','plate','noplate','budget','memo','orderer'];
 const hot=window.claude?.hot;
 function changed(){$('done').style.display='none'}
 $('f').addEventListener('input',changed);
-hot?.snapshot?.(()=>({f:Object.fromEntries(IDS.map(i=>[i,$(i).type==='checkbox'?$(i).checked:$(i).value])),sex:radio('sex'),chars:chars.map(c=>({name:c.name,size:c.size}))}));
+hot?.snapshot?.(()=>({f:Object.fromEntries(IDS.map(i=>[i,$(i).type==='checkbox'?$(i).checked:$(i).value])),sex:radio('sex'),chars:chars.map(c=>({name:c.name,size:c.size,note:c.note}))}));
 function start(d){
   if(d?.f?.ship)pendingShip=d.f.ship;
   if(d?.f)IDS.forEach(i=>{const v=d.f[i];if(v==null||i==='ship')return;if($(i).type==='checkbox')$(i).checked=v;else $(i).value=v});
   if(d?.sex)document.querySelector(`input[name=sex][value="${d.sex}"]`)?.click();
-  if(d?.chars?.length)chars=d.chars.map(c=>({name:c.name||'',size:c.size||'',img:null}));
-  $('num').disabled=$('nonum').checked;
-  drawCal();drawChars();drawNumImg();loadSlots();
+  if(d?.chars?.length)chars=d.chars.map(c=>({name:c.name||'',size:c.size||'',note:c.note||'',img:null}));
+  $('num').disabled=$('nonum').checked;$('nm').disabled=$('nonm').checked;$('plate').disabled=$('noplate').checked;
+  drawCal();drawChars();loadSlots();
 }
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
