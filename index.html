@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>フルオーダークッキー注文フォーム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fde8ee,#2a1a20);--card:light-dark(#fff,#3a262d);--ink:light-dark(#4a2c22,#f8e9e4);--sub:light-dark(#8a6a5e,#c9ada4);--acc:light-dark(#e35d86,#ff8fb0);--mint:light-dark(#2fa38a,#6fdcc2);--line:light-dark(#f3c9d6,#5a3a45);--err:light-dark(#c62828,#ff8a80);--off:light-dark(#3b2b27,#120b0d);--offink:light-dark(#6e5a54,#4a3a3f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+</head>
+<body>
+<style>
+header{padding:28px 16px 18px;text-align:center}
+header h1{margin:6px 0 4px;font-size:clamp(26px,7vw,36px);line-height:1.1;font-weight:900}
+header p{margin:0;color:var(--sub);font-size:14px}
+.logo{display:inline-block;padding:4px 14px;border-radius:99px;background:var(--acc);color:#fff;font-weight:700;font-size:14px}
+.must{display:block;max-width:420px;margin:14px auto;padding:12px 16px;border:2px solid var(--acc);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none}
+.must b{display:block;color:var(--acc);font-size:17px}
+.must span{font-size:14px;text-decoration:underline}
+.must:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+main{max-width:560px;margin:0 auto;padding:0 14px 60px}
+.sample{font-size:13px;color:var(--sub);text-align:center;margin:0 0 14px}
+</style>
+<header>
+  <span class="logo">Sugar LAB</span>
+  <h1>フルオーダークッキー<br>ご注文フォーム</h1>
+  <a class="must" href="https://x.gd/OHUWN" target="_blank" rel="noopener"><b>必ずご一読ください</b><span>ご注文前の注意書きはこちら ›</span></a>
+  <p><b style="color:var(--acc)">必須</b> の項目をすべて入力すると、LINEで送信できます</p>
+</header>
+<main>
+<style>
+form{display:grid;gap:14px}
+fieldset{margin:0;border:2px solid var(--line);border-radius:18px;background:var(--card);padding:16px}
+fieldset.bad{border-color:var(--err)}
+legend{padding:0 6px;font-weight:900;font-size:17px}
+.req,.opt{font-size:12px;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px;font-weight:700}
+.req{background:var(--acc);color:#fff}.opt{background:var(--line);color:var(--sub)}
+.hint{font-size:13px;color:var(--sub);margin:0 0 10px}
+.hint a{color:var(--acc);font-weight:700}
+label.f{display:block;font-size:14px;font-weight:700;margin:10px 0 4px}
+input[type=text],input[type=number],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--acc);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{flex:1 1 90px}
+.chips input{position:absolute;opacity:0}
+.chips span{display:block;text-align:center;padding:10px 8px;border:2px solid var(--line);border-radius:12px;font-weight:700;cursor:pointer;min-height:46px}
+.chips input:checked+span{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:700;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.msg{color:var(--err);font-size:14px;font-weight:700;margin:8px 0 0;display:none}
+.bad .msg{display:block}
+.yen{display:flex;align-items:center;gap:8px}.yen input{flex:1}
+button,.btn{display:block;width:100%;font:inherit;font-weight:900;font-size:18px;border:0;border-radius:99px;padding:15px;cursor:pointer;text-align:center;text-decoration:none}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#go{background:var(--acc);color:#fff;margin-top:6px}
+/* カレンダー */
+.cal h3{margin:12px 0 6px;font-size:15px}
+.cal .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal .w{font-size:12px;color:var(--sub);font-weight:700}
+.cal button{font-size:15px;font-weight:700;padding:4px 0;min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);line-height:1.15}
+.cal button small{display:block;font-size:11px;color:var(--acc)}
+.cal button:disabled{background:var(--off);border-color:transparent;color:var(--offink);cursor:not-allowed}
+.cal button:disabled small{color:var(--offink)}
+.cal button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.cal button.on small{color:#fff}
+.cal button.ship,.cal button.ship:disabled{background:var(--mint);border-color:var(--mint);color:#fff}
+.cal button.ship small,.cal button.ship:disabled small{color:#fff}
+.cal .e{min-height:46px}
+.legend{font-size:13px;color:var(--sub);margin:8px 0 0}
+.picked{margin:10px 0 0;font-weight:700}
+.wait{padding:14px;border-radius:12px;background:var(--bg);color:var(--sub);font-size:14px;margin:6px 0 0}
+</style>
+<form id="f" novalidate>
+  <fieldset id="q1">
+    <legend>① 発送希望日<span class="req">必須</span></legend>
+    <p class="hint">〇・△の日から選べます。こちらは発送日で、お届け日ではありません。お届け目安は<a href="https://x.gd/OHUWN" target="_blank" rel="noopener">こちら</a>をタップ</p>
+    <select id="ship" aria-label="発送希望日"><option value="">空き状況を読み込み中…</option></select>
+    <p class="legend">〇 受付可　△ 残りわずか　× 完売</p>
+    <p class="msg" id="m1"></p>
+  </fieldset>
+
+  <fieldset id="q2">
+    <legend>② ご使用予定日と配送先<span class="req">必須</span></legend>
+    <label class="f" for="pref">配送先の都道府県</label>
+    <select id="pref"><option value="">選択してください</option></select>
+    <p class="hint" style="margin-top:6px">※一部離島は別途料金がかかります。</p>
+    <label class="f">ご使用予定日</label>
+    <p class="hint" id="usehint"></p>
+    <input type="hidden" id="use">
+    <div class="cal" id="cal"></div>
+    <p class="picked" id="picked"></p>
+    <p class="msg" id="m2"></p>
+  </fieldset>
+
+  <style>
+  .ch{border:2px dashed var(--line);border-radius:14px;padding:12px;margin-top:10px}
+  .ch .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .ch .top b{font-size:15px}
+  .del{width:auto;display:inline-block;font-size:14px;padding:8px 14px;min-height:40px;background:transparent;border:2px solid var(--line);color:var(--sub)}
+  .ch.bad{border-color:var(--err)}
+  .img{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .img .up{width:auto;display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:14px;cursor:pointer}
+  .img input{position:absolute;opacity:0;width:1px;height:1px}
+  .img input:focus-visible+label.up{outline:3px solid var(--acc)}
+  .img .pic{position:relative;display:inline-block}
+  .img .pic i{position:absolute;top:-8px;left:-8px;background:var(--acc);color:#fff;font-style:normal;font-weight:900;font-size:13px;line-height:1.3;border-radius:8px;padding:1px 7px;border:2px solid var(--card)}
+  .img img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:2px solid var(--line)}
+  .img .x{width:auto;display:inline-block;font-size:13px;padding:6px 10px;background:transparent;color:var(--sub);text-decoration:underline}
+  #add{background:var(--bg);color:var(--acc);border:2px solid var(--acc);font-size:16px;margin-top:12px}
+  </style>
+  <fieldset id="q3">
+    <legend>③ キャラクター<span class="req">必須</span></legend>
+    <p class="hint">④お名前、⑤数字、⑥メッセージプレートに当てはまらないものは、すべてこちらに入力してください（例：ユニフォーム、ロゴ、車など、キャラクター以外のものも含みます）。いくつでも追加できます。</p>
+    <div id="chars"></div>
+    <button type="button" id="add">＋ キャラクターを追加</button>
+    <p class="msg" id="m3"></p>
+  </fieldset>
+
+  <fieldset id="q4">
+    <legend>④ お名前と性別<span class="req">必須</span></legend>
+    <p class="hint">アルファベット大文字、またはひらがな・カタカナで入力してください。小文字は自動で大文字になります。</p>
+    <label class="f" for="nm">クッキーに入れるお名前</label>
+    <input type="text" id="nm" placeholder="例：HIROYUKI">
+    <label class="f">性別</label>
+    <div class="chips">
+      <label><input type="radio" name="sex" id="g1" value="男の子"><span>男の子</span></label>
+      <label><input type="radio" name="sex" id="g2" value="女の子"><span>女の子</span></label>
+    </div>
+    <p class="msg" id="m4"></p>
+  </fieldset>
+
+  <fieldset id="q5">
+    <legend>⑤ 数字<span class="req">必須</span></legend>
+    <input type="text" id="num" inputmode="numeric" placeholder="例：3">
+    <label class="chk"><input type="checkbox" id="nonum">数字は入れない</label>
+    <label class="chk"><input type="checkbox" id="stick">棒付きにする（+110円）</label>
+    <div class="img" id="numimg"></div>
+    <p class="msg" id="m5"></p>
+  </fieldset>
+
+  <fieldset id="q6">
+    <legend>⑥ メッセージプレート<span class="req">必須</span></legend>
+    <p class="hint">入力された文字のとおりに作成します。</p>
+    <input type="text" id="plate" placeholder="例：HappyBirthday">
+    <p class="msg" id="m6"></p>
+  </fieldset>
+
+  <fieldset id="q7">
+    <legend>⑦ ご予算<span class="opt">任意</span></legend>
+    <p class="hint">6,500円（税込）から承ります。</p>
+    <div class="yen"><input type="number" id="budget" inputmode="numeric" min="6500" step="100" placeholder="例：8000"><b>円</b></div>
+    <p class="msg" id="m7"></p>
+  </fieldset>
+
+  <fieldset id="q8">
+    <legend>⑧ デザイン・色味のご要望<span class="opt">任意</span></legend>
+    <textarea id="memo" placeholder="例：写真のようなデザイン希望"></textarea>
+  </fieldset>
+
+  <fieldset id="q9">
+    <legend>⑨ ご注文者様氏名<span class="opt">任意</span></legend>
+    <input type="text" id="orderer" placeholder="例：大阪花子" autocomplete="name">
+  </fieldset>
+
+  <button type="submit" id="go">入力内容を確認する</button>
+</form>
+
+<style>
+#done{display:none;margin-top:18px;background:var(--card);border:2px solid var(--mint);border-radius:18px;padding:18px}
+#done h2{margin:0 0 8px;font-size:22px;line-height:1.2}
+#done pre{white-space:pre-wrap;word-break:break-word;font:inherit;background:var(--bg);border-radius:12px;padding:14px;margin:0 0 14px}
+#imgnote{display:none;background:var(--bg);border-left:4px solid var(--acc);border-radius:8px;padding:10px 12px;margin:0 0 14px;font-size:14px;font-weight:700}
+#line,#send{background:#06c755;color:#fff;margin-bottom:10px}
+#send:disabled{opacity:.6}
+#fallback{display:none}
+#imgnote{display:block}
+#status{font-weight:700;margin:0 0 10px;min-height:1em}
+#thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+#thumbs img{width:88px;height:88px;object-fit:contain;background:#fff;border-radius:10px;border:2px solid var(--line)}
+#copy{background:transparent;color:var(--ink);border:2px solid var(--line);font-size:16px}
+#done small{display:block;color:var(--sub);margin-top:10px;font-size:13px}
+</style>
+<section id="done" aria-live="polite">
+  <h2>この内容でLINEに送ります</h2>
+  <pre id="out"></pre>
+  <div id="thumbs"></div>
+  <button type="button" class="btn" id="send">LINEで送信する</button>
+  <p id="status" role="status"></p>
+  <div id="fallback">
+    <p id="imgnote">LINEアプリの外で開いているため、文章だけを送ります。参考画像は送信後にトークで送ってください。</p>
+    <a class="btn" id="line" href="#" target="_blank" rel="noopener">LINEで送信する（文章のみ）</a>
+    <button type="button" id="copy">文章をコピー</button>
+  </div>
+  <small>送信すると、注文内容と参考画像が公式LINEのトークに送られます。</small>
+</section>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(30,15,15,.55);padding:12px}
+.modal.open{display:flex}
+.sheet{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:20px;padding:20px}
+.sheet h2{margin:0 0 10px;font-size:20px;line-height:1.3}
+.sheet ol{margin:0 0 14px;padding-left:1.4em}
+.sheet li{margin:0 0 6px;font-size:15px}
+.sheet .note{font-size:12px;color:var(--sub);margin:0 0 14px}
+.sheet .row{display:grid;gap:10px}
+.pri{background:var(--acc);color:#fff;font-size:17px}
+.sec{background:transparent;border:2px solid var(--line);color:var(--ink);font-size:16px}
+#cropwrap{width:100%;height:min(60vh,420px);background:#111;border-radius:12px;overflow:hidden;margin:0 0 14px}
+#cropimg{display:block;max-width:100%}
+#pickfile{position:absolute;opacity:0;width:1px;height:1px}
+@media(min-width:600px){.modal{align-items:center}}
+</style>
+<div class="modal" id="guide" role="dialog" aria-modal="true" aria-labelledby="gt">
+  <div class="sheet">
+    <h2 id="gt">参考画像を追加する際のお願い</h2>
+    <ol>
+      <li>1つのキャラクター・モチーフにつき、画像は1枚でお願いします。</li>
+      <li>作ってほしい部分が大きく、はっきり写っている画像を選んでください。</li>
+      <li>次の画面で、作ってほしい部分だけを囲むようにトリミングしてください。</li>
+      <li>画像はあくまで参考です。手作業のため、細部や色味が異なる場合があります。</li>
+    </ol>
+    <p class="note">※お願いの文言は仮のものです</p>
+    <div class="row">
+      <input type="file" id="pickfile" accept="image/*">
+      <label class="btn pri" for="pickfile">画像を選ぶ</label>
+      <button type="button" class="sec" data-close>閉じる</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="crop" role="dialog" aria-modal="true" aria-labelledby="ct">
+  <div class="sheet">
+    <h2 id="ct">作ってほしい部分を囲んでください</h2>
+    <p class="hint">枠の角をドラッグして範囲を調整できます。画像は指で動かせます。</p>
+    <div id="cropwrap"><img id="cropimg" alt="トリミングする画像"></div>
+    <div class="row">
+      <button type="button" class="pri" id="cropok">この範囲で決定</button>
+      <button type="button" class="sec" id="cropraw">トリミングせずに使う</button>
+      <button type="button" class="sec" data-close>やめる</button>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="config.js"></script>
+
+<script>
+{
+// 設定は config.js に書きます（LIFF IDとApps ScriptのURL）
+const CFG=window.SUGARLAB_CONFIG||{};
+const LIFF_ID=CFG.LIFF_ID||'';
+const GAS_URL=CFG.GAS_URL||'';
+const LINE_ID=CFG.LINE_ID||'@503ktiau';
+
+const $=i=>document.getElementById(i);
+const W='日月火水木金土';
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
+const wd=d=>`${md(d)}(${W[d.getDay()]})`;
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fw=s=>s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+
+// 都道府県と送料（d=1：発送日の翌日から、d=2：翌々日からお届け日の指定が可能）
+const P='北海道,青森県,岩手県,宮城県,秋田県,山形県,福島県,茨城県,栃木県,群馬県,埼玉県,千葉県,東京都,神奈川県,新潟県,富山県,石川県,福井県,山梨県,長野県,岐阜県,静岡県,愛知県,三重県,滋賀県,京都府,大阪府,兵庫県,奈良県,和歌山県,鳥取県,島根県,岡山県,広島県,山口県,徳島県,香川県,愛媛県,高知県,福岡県,佐賀県,長崎県,熊本県,大分県,宮崎県,鹿児島県,沖縄県'.split(',');
+const FEE={},DAYS={};
+[[1240,2,'沖縄県'],[850,2,'鹿児島県,熊本県,宮崎県'],[850,1,'福岡県'],[850,2,'佐賀県,大分県,長崎県'],
+ [850,1,'香川県,愛媛県,高知県,徳島県'],[750,1,'広島県,岡山県,島根県,山口県,鳥取県'],
+ [750,1,'大阪府,兵庫県,京都府,奈良県,和歌山県,滋賀県'],[750,1,'石川県,福井県,富山県'],
+ [750,1,'愛知県,静岡県,岐阜県,三重県'],[850,1,'新潟県,長野県'],[850,1,'東京都,神奈川県,埼玉県,千葉県'],
+ [850,2,'茨城県,栃木県,群馬県,山梨県'],[950,2,'宮城県,福島県,山形県'],[1050,2,'岩手県,秋田県,青森県'],[1450,2,'北海道']
+].forEach(([f,d,ps])=>ps.split(',').forEach(p=>{FEE[p]=f;DAYS[p]=d}));
+const yen=n=>n.toLocaleString('ja-JP')+'円';
+const ARR={1:'発送翌日〜お届け',2:'発送翌々日〜お届け'};
+$('pref').insertAdjacentHTML('beforeend',P.map(p=>`<option value="${p}">${p}（送料${yen(FEE[p])}）${ARR[DAYS[p]]}</option>`).join(''));
+
+// カレンダー描画。from より前の週は表示しない
+function calHTML(months,from,cell){
+  return months.map(m=>{
+    const y=m.getFullYear(),mo=m.getMonth(),last=new Date(y,mo+1,0).getDate();
+    let start=1;
+    if(from&&from.getFullYear()===y&&from.getMonth()===mo)start=Math.max(1,from.getDate()-from.getDay());
+    let cells=W.split('').map(w=>`<span class="w">${w}</span>`).join('')+'<span class="e"></span>'.repeat(new Date(y,mo,start).getDay());
+    for(let i=start;i<=last;i++){
+      const dt=new Date(y,mo,i);
+      if(from&&dt<from){cells+='<span class="e"></span>';continue}
+      const c=cell(dt);
+      cells+=`<button type="button" data-d="${ymd(dt)}"${c.ok?'':' disabled'}${c.on?' class="on"':c.cls?` class="${c.cls}"`:''} aria-label="${mo+1}月${i}日${c.label||''}">${i}${c.sub?`<small>${c.sub}</small>`:''}</button>`;
+    }
+    return`<h3>${y}年${mo+1}月</h3><div class="g">${cells}</div>`;
+  }).join('');
+}
+
+// ① 発送日：Googleサイトの空き状況から作る選択リスト
+// SNAPSHOT は読み込めなかったとき（プレビュー表示など）に使う控えのデータ
+const SNAPSHOT=[[12,21,'×'],[12,28,'×'],[1,4,'△'],[1,12,'〇'],[1,18,'〇'],[1,25,'〇'],[2,1,'〇'],[2,8,'〇'],[2,15,'〇'],[2,22,'〇']];
+const LIVE=!!GAS_URL;
+const LABEL={'〇':'〇 受付可','△':'△ 残りわずか','×':'× 完売'};
+let SLOTS={},pendingShip='';
+// 年が書かれていないので、今日から見て一番近い日付を当てはめる
+function toDate(m,d){
+  const t=today();let dt=new Date(t.getFullYear(),m-1,d);
+  if(dt<addDays(t,-180))dt=new Date(t.getFullYear()+1,m-1,d);
+  else if(dt>addDays(t,185))dt=new Date(t.getFullYear()-1,m-1,d);
+  return dt;
+}
+function setSlots(list){
+  SLOTS={};
+  list.forEach(([m,d,s])=>{const dt=toDate(+m,+d);if(dt>today())SLOTS[ymd(dt)]=s});
+  drawShip();drawCal();
+}
+const shipOk=k=>SLOTS[k]==='〇'||SLOTS[k]==='△';
+function drawShip(){
+  const keep=pendingShip||$('ship').value,keys=Object.keys(SLOTS).sort();
+  $('ship').innerHTML='<option value="">発送日を選択してください</option>'+keys.map(k=>{const dt=pd(k),mm=String(dt.getMonth()+1).padStart(2,'0'),dd=String(dt.getDate()).padStart(2,'0');
+    return`<option value="${k}"${shipOk(k)?'':' disabled'}>${mm}/${dd}（${W[dt.getDay()]}）${LABEL[SLOTS[k]]}</option>`}).join('');
+  $('ship').value=keep&&shipOk(keep)?keep:'';
+  pendingShip='';
+}
+function loadSlots(done){
+  if(!LIVE){setSlots(SNAPSHOT);done&&done();return}
+  fetch(GAS_URL+'?action=slots&t='+Date.now()).then(r=>r.json())
+    .then(list=>{setSlots(list);done&&done()})
+    .catch(()=>{$('ship').innerHTML='<option value="">空き状況を読み込めませんでした。ページを開き直してください</option>';$('go').disabled=false;$('go').textContent='入力内容を確認する'});
+}
+$('ship').addEventListener('change',drawCal);
+
+// ② 使用日：発送日の翌日（地域により翌々日）〜1か月後
+function useRange(){
+  const s=$('ship').value,p=$('pref').value;
+  if(!s||!p)return null;
+  const d=pd(s),min=addDays(d,DAYS[p]);
+  let max=new Date(d.getFullYear(),d.getMonth()+1,d.getDate());
+  if(max.getDate()!==d.getDate())max=new Date(d.getFullYear(),d.getMonth()+2,0);
+  return[min,max];
+}
+function drawCal(){
+  const r=useRange();
+  if(!r){
+    $('use').value='';$('usehint').textContent='';$('picked').textContent='';
+    $('cal').innerHTML=`<p class="wait">${!$('ship').value?'①の発送日':'配送先の都道府県'}を選ぶと、選べる日がカレンダーに表示されます。</p>`;
+    return;
+  }
+  const[min,max]=r,a=ymd(min),b=ymd(max);
+  if($('use').value&&($('use').value<a||$('use').value>b))$('use').value='';
+  const u=$('use').value;
+  $('usehint').textContent=`${md(min)}〜${md(max)}の間で選べます。選択できる日程であればお届け可能です。`;
+  const months=[];
+  const ship=pd($('ship').value),sk=ymd(ship);
+  for(let m=new Date(ship.getFullYear(),ship.getMonth(),1);m<=max;m=new Date(m.getFullYear(),m.getMonth()+1,1))months.push(m);
+  $('cal').innerHTML=calHTML(months,ship,dt=>{const k=ymd(dt);return k===sk?{ok:false,cls:'ship',sub:'発送日',label:' 発送日'}:{ok:k>=a&&k<=b,on:k===u}})
+    +'<p class="legend"><span style="color:var(--mint);font-weight:900">■</span> 発送日　黒い日は選べません</p>';
+  $('picked').textContent=u?`選択中：${wd(pd(u))}`:'';
+}
+$('cal').addEventListener('click',e=>{
+  const bt=e.target.closest('button[data-d]');if(!bt||bt.disabled)return;
+  $('use').value=bt.dataset.d;changed();drawCal();
+});
+$('pref').addEventListener('change',drawCal);
+
+// ③ キャラクター（いくつでも追加・削除できる）
+const tag=i=>i===0?'③':'③-'+(i+1);
+let chars=[{name:'',size:'',img:null}],cid=0;
+function drawChars(){
+  $('chars').innerHTML=chars.map((c,i)=>`
+    <div class="ch" data-i="${i}">
+      <div class="top"><b>キャラクター${i+1}</b>${chars.length>1?`<button type="button" class="del" data-del="${i}">削除</button>`:''}</div>
+      <label class="f" for="cn${i}">キャラクター名・モチーフ</label>
+      <input type="text" id="cn${i}" data-k="name" value="${esc(c.name)}" placeholder="例：くま、ユニフォーム、ロゴ">
+      <label class="f">サイズ</label>
+      <div class="chips">${['顔のみ','上半身','全身'].map(s=>`<label><input type="radio" name="sz${i}" data-k="size" value="${s}"${c.size===s?' checked':''}><span>${s}</span></label>`).join('')}</div>
+      <div class="img">
+        <button type="button" class="up" data-pick="${i}">${c.img?'画像を変更':'参考画像を追加（任意）'}</button>
+        ${c.img?`<span class="pic"><i>${tag(i)}</i><img src="${c.img}" alt="キャラクター${i+1}の参考画像"></span><button type="button" class="x" data-rm="${i}">画像を外す</button>`:''}
+      </div>
+    </div>`).join('');
+}
+$('chars').addEventListener('input',e=>{
+  const box=e.target.closest('.ch');if(!box)return;const c=chars[box.dataset.i],k=e.target.dataset.k;
+  if(k==='name')c.name=e.target.value;
+  if(k==='size')c.size=e.target.value;
+  changed();
+});
+$('chars').addEventListener('click',e=>{
+  const d=e.target.dataset;
+  if(d.del!=null){chars.splice(+d.del,1);drawChars();changed()}
+  if(d.rm!=null){chars[+d.rm].img=null;drawChars();changed()}
+  if(d.pick!=null)openGuide(+d.pick);
+});
+let numImg=null;
+function drawNumImg(){
+  $('numimg').innerHTML=`<button type="button" class="up" data-pick="num">${numImg?'画像を変更':'参考画像を追加（任意）'}</button>`+
+    (numImg?`<span class="pic"><i>⑤</i><img src="${numImg}" alt="数字の参考画像"></span><button type="button" class="x" data-rm="num">画像を外す</button>`:'');
+}
+$('numimg').addEventListener('click',e=>{const d=e.target.dataset;
+  if(d.pick==='num')openGuide('num');
+  if(d.rm==='num'){numImg=null;drawNumImg();changed()}});
+$('add').addEventListener('click',()=>{chars.push({name:'',size:'',img:null});drawChars();changed();$('cn'+(chars.length-1)).focus()});
+
+// 参考画像：お願いのポップアップ → 画像を選ぶ → トリミング
+let pickIdx=-1,cropper=null,rawURL='';
+const openM=id=>$(id).classList.add('open'),closeM=id=>$(id).classList.remove('open');
+function openGuide(i){pickIdx=i;$('pickfile').value='';openM('guide')}
+function closeCrop(){if(cropper){cropper.destroy();cropper=null}closeM('crop')}
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{closeM('guide');closeCrop()}));
+$('pickfile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    rawURL=rd.result;closeM('guide');
+    $('cropimg').src=rawURL;openM('crop');
+    if(window.Cropper){$('cropimg').onload=()=>{if(cropper)cropper.destroy();cropper=new Cropper($('cropimg'),{viewMode:1,autoCropArea:.9,background:false,dragMode:'move'})}}
+    else $('cropok').style.display='none';
+  };
+  rd.readAsDataURL(f);
+});
+function setImg(url){if(pickIdx==='num'){numImg=url;drawNumImg()}else if(chars[pickIdx]){chars[pickIdx].img=url;drawChars()}changed();closeCrop()}
+$('cropok').addEventListener('click',()=>{
+  if(!cropper)return setImg(rawURL);
+  const cv=cropper.getCroppedCanvas({maxWidth:1600,maxHeight:1600,fillColor:'#fff'});
+  setImg(cv?cv.toDataURL('image/jpeg',.88):rawURL);
+});
+$('cropraw').addEventListener('click',()=>setImg(rawURL));
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeM('guide');closeCrop()}});
+
+// ④ 名前：小文字・全角英字を半角大文字に
+$('nm').addEventListener('input',e=>{
+  const v=e.target.value.replace(/[ａ-ｚＡ-Ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).toUpperCase();
+  if(v!==e.target.value)e.target.value=v;
+});
+$('nonum').addEventListener('change',e=>{$('num').disabled=e.target.checked;if(e.target.checked)$('num').value=''});
+
+const radio=n=>document.querySelector(`input[name=${n}]:checked`)?.value||'';
+const err=(q,msg)=>{$(q).classList.add('bad');$('m'+q.slice(1)).textContent=msg;return false};
+
+function check(){
+  document.querySelectorAll('.bad').forEach(f=>f.classList.remove('bad'));
+  let ok=true;
+  const s=$('ship').value;
+  if(!s||!shipOk(s))ok=err('q1','発送希望日を選んでください');
+  const u=$('use').value,r=useRange();
+  if(!s)ok=err('q2','先に①の発送日を選んでください');
+  else if(!$('pref').value)ok=err('q2','配送先の都道府県を選んでください');
+  else if(!u)ok=err('q2','カレンダーからご使用予定日を選んでください');
+  else if(u<ymd(r[0])||u>ymd(r[1]))ok=err('q2',`ご使用予定日は${md(r[0])}〜${md(r[1])}の間で選んでください`);
+  const miss=chars.map((c,i)=>(!c.name.trim()||!c.size)?i:-1).filter(i=>i>=0);
+  if(miss.length){miss.forEach(i=>document.querySelector(`.ch[data-i="${i}"]`).classList.add('bad'));
+    ok=err('q3',`キャラクター${miss.map(i=>i+1).join('・')}の名前とサイズを入力してください`)}
+  const n=$('nm').value.trim();
+  if(!n)ok=err('q4','お名前を入力してください');
+  else if(!/^[A-Zぁ-ゖァ-ヺー・ 　]+$/.test(n))ok=err('q4','アルファベット大文字、またはひらがな・カタカナのみで入力してください');
+  else if(!radio('sex'))ok=err('q4','性別を選んでください');
+  const num=fw($('num').value.trim());
+  if(!$('nonum').checked){
+    if(!num)ok=err('q5','数字を入力するか、「数字は入れない」にチェックしてください');
+    else if(!/^\d+$/.test(num))ok=err('q5','数字のみで入力してください');}
+  if(!$('plate').value.trim())ok=err('q6','メッセージを入力してください');
+  const b=$('budget').value;
+  if(b&&Number(b)<6500)ok=err('q7','ご予算は6,500円以上でお願いします');
+  return ok;
+}
+
+function build(){
+  const s=pd($('ship').value),u=pd($('use').value),p=$('pref').value;
+  const line=(c,i)=>`${c.name.trim()}　${c.size}${c.img?`（画像${tag(i)}）`:''}`;
+  const ch=chars.length===1?line(chars[0],0):'\n'+chars.map((c,i)=>'・'+line(c,i)).join('\n');
+  const num=$('nonum').checked?'なし':fw($('num').value.trim());
+  return ['●フルオーダークッキー●',
+    `①${wd(s)}`,
+    `②${md(u)}${p}（送料${yen(FEE[p])}）`,
+    `③${ch}`,
+    `④${$('nm').value.trim()}　${radio('sex')}`,
+    `⑤${num}${$('stick').checked?'（棒付き +110円）':''}${numImg?'（画像⑤）':''}`,
+    `⑥${$('plate').value.trim()}`,
+    `⑦${$('budget').value?yen(Number($('budget').value)):'なし'}`,
+    `⑧${$('memo').value.trim()||'なし'}`,
+    `⑨${$('orderer').value.trim()||'なし'}`].join('\n');
+}
+
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(LIVE){const v=$('ship').value;$('go').disabled=true;$('go').textContent='空き状況を確認中…';
+    loadSlots(()=>{$('go').disabled=false;$('go').textContent='入力内容を確認する';
+      if(v&&!shipOk(v)){$('ship').value='';drawCal();err('q1','選んだ発送日は満枠になりました。別の日を選んでください');$('q1').scrollIntoView({behavior:'smooth',block:'center'});return}
+      finish()});
+    return}
+  finish();
+});
+function finish(){
+  if(!check()){$('done').style.display='none';document.querySelector('.bad')?.scrollIntoView({behavior:'smooth',block:'center'});return}
+  const t=build();
+  $('out').textContent=t;
+  showPreview();
+  $('line').href=`https://line.me/R/oaMessage/${encodeURIComponent(LINE_ID)}/?${encodeURIComponent(t)}`;
+  $('done').style.display='block';
+  $('done').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ===== LIFF：注文文と番号入り画像をトークに送る =====
+let inLiff=false,prepared=[],doneBatch=0;
+if(LIFF_ID&&window.liff){
+  liff.init({liffId:LIFF_ID}).then(()=>{
+    const ctx=liff.getContext&&liff.getContext();
+    inLiff=liff.isInClient()&&(!ctx||ctx.type==='utou');
+  }).catch(()=>{inLiff=false});
+}
+const imgItems=()=>[...chars.map((c,i)=>c.img&&{url:c.img,label:tag(i)}),numImg&&{url:numImg,label:'⑤'}].filter(Boolean);
+function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+function badge(x,label,size){
+  const fs=Math.round(Math.max(30,size*.075));
+  x.font=`900 ${fs}px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif`;
+  const tw=x.measureText(label).width,pad=fs*.45,bw=tw+pad*2,bh=fs*1.45,m=fs*.4;
+  rr(x,m,m,bw,bh,bh*.35);x.fillStyle='#e35d86';x.fill();x.lineWidth=Math.max(3,fs*.1);x.strokeStyle='#fff';x.stroke();
+  x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(label,m+bw/2,m+bh/2+fs*.04);
+}
+function labeled(url,label){
+  return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{
+    const sc=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*sc),h=Math.round(im.naturalHeight*sc);
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');
+    x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);badge(x,label,Math.max(w,h));res(cv)};im.onerror=rej;im.src=url});
+}
+async function showPreview(){
+  $('thumbs').innerHTML='';$('status').textContent='';$('send').disabled=false;doneBatch=0;
+  prepared=await Promise.all(imgItems().map(it=>labeled(it.url,it.label)));
+  $('thumbs').innerHTML=prepared.map((c,i)=>`<img src="${c.toDataURL('image/jpeg',.7)}" alt="参考画像${i+1}">`).join('');
+  $('send').style.display=inLiff?'block':'none';
+  $('fallback').style.display=inLiff?'none':'block';
+  $('imgnote').style.display=prepared.length?'block':'none';
+}
+async function upload(cvs){
+  const images=cvs.map(c=>c.toDataURL('image/jpeg',.85).split(',')[1]);
+  const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'upload',images})});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||'upload');return j.urls;
+}
+// LINEは一度に5件までしか送れないため、1回目は「文章＋画像4枚」、2回目以降は画像5枚ずつに分けて送る
+$('send').addEventListener('click',async()=>{
+  const text=$('out').textContent;
+  $('send').disabled=true;
+  try{
+    const total=prepared.length;
+    const batches=[prepared.slice(0,4)];
+    for(let i=4;i<total;i+=5)batches.push(prepared.slice(i,i+5));
+    let sentImgs=batches.slice(0,doneBatch).reduce((a,b)=>a+b.length,0);
+    for(let n=doneBatch;n<batches.length;n++){
+      const cvs=batches[n];let msgs=n===0?[{type:'text',text}]:[];
+      if(cvs.length){
+        $('status').textContent=`画像を準備しています…（${sentImgs+cvs.length}/${total}枚）`;
+        const urls=await upload(cvs);
+        msgs=msgs.concat(urls.map(u=>({type:'image',originalContentUrl:u.original,previewImageUrl:u.preview})));
+      }
+      if(!msgs.length)continue;
+      $('status').textContent=total?`送信しています…（${sentImgs+cvs.length}/${total}枚）`:'送信しています…';
+      await liff.sendMessages(msgs);
+      sentImgs+=cvs.length;doneBatch=n+1;
+    }
+    $('status').textContent='送信しました。ありがとうございます！';
+    setTimeout(()=>{try{liff.closeWindow()}catch(e){}},1500);
+  }catch(e){
+    $('status').textContent=doneBatch?'途中で止まりました。もう一度押すと、残りの画像から送信します。':'送信できませんでした。電波の良い場所でもう一度お試しください。';
+    $('send').disabled=false;
+  }
+});
+
+$('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($('out').textContent);$('copy').textContent='コピーしました'}
+  catch{$('copy').textContent='コピーできませんでした。文章を長押ししてコピーしてください'}
+  setTimeout(()=>$('copy').textContent='文章をコピー',2500);
+});
+
+// 入力内容の保持（ページ更新時に復元。画像は除く）
+const IDS=['ship','pref','use','nm','num','nonum','stick','plate','budget','memo','orderer'];
+const hot=window.claude?.hot;
+function changed(){$('done').style.display='none'}
+$('f').addEventListener('input',changed);
+hot?.snapshot?.(()=>({f:Object.fromEntries(IDS.map(i=>[i,$(i).type==='checkbox'?$(i).checked:$(i).value])),sex:radio('sex'),chars:chars.map(c=>({name:c.name,size:c.size}))}));
+function start(d){
+  if(d?.f?.ship)pendingShip=d.f.ship;
+  if(d?.f)IDS.forEach(i=>{const v=d.f[i];if(v==null||i==='ship')return;if($(i).type==='checkbox')$(i).checked=v;else $(i).value=v});
+  if(d?.sex)document.querySelector(`input[name=sex][value="${d.sex}"]`)?.click();
+  if(d?.chars?.length)chars=d.chars.map(c=>({name:c.name||'',size:c.size||'',img:null}));
+  $('num').disabled=$('nonum').checked;
+  drawCal();drawChars();drawNumImg();loadSlots();
+}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
