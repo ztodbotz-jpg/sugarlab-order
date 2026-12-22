@@ -79,10 +79,11 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
 .picked{margin:10px 0 0;font-weight:700}
 .wait{padding:14px;border-radius:12px;background:var(--bg);color:var(--sub);font-size:14px;margin:6px 0 0}
 </style>
+<p id="restored">前回の入力内容を表示しています。<button type="button" id="clear">最初から入力し直す</button></p>
 <form id="f" novalidate>
   <fieldset id="q1">
     <legend>① 発送希望日<span class="req">必須</span></legend>
-    <p class="hint">〇・△の日から選べます。こちらは発送日で、お届け日ではありません。お届け目安は<a href="https://x.gd/OHUWN" target="_blank" rel="noopener">こちら</a>をタップ</p>
+    <p class="hint">こちらは発送日で、お届け日ではありません。お届け目安は<a href="https://x.gd/OHUWN" target="_blank" rel="noopener">こちら</a>をタップ</p>
     <select id="ship" aria-label="発送希望日"><option value="">空き状況を読み込み中…</option></select>
     <p class="legend">〇 受付可　△ 残りわずか　× 完売</p>
     <p class="msg" id="m1"></p>
@@ -169,7 +170,7 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
     <p class="msg" id="m9"></p>
   </fieldset>
 
-  <button type="submit" id="go">入力内容を確認する</button>
+  <button type="submit" id="go">LINEで送信する</button>
 </form>
 
 <style>
@@ -182,6 +183,11 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
 #fallback{display:none}
 #imgnote{display:block}
 #status{font-weight:700;margin:0 0 10px;min-height:1em}
+.busy{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:12px;padding:12px}
+.spin{flex:none;width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:spin .9s linear infinite;margin-top:2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#restored{display:none;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:14px}
+#restored button{display:inline;width:auto;padding:0;margin-left:6px;background:none;border:0;color:var(--acc);font-size:14px;font-weight:700;text-decoration:underline}
 #thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 #thumbs img{width:88px;height:88px;object-fit:contain;background:#fff;border-radius:10px;border:2px solid var(--line)}
 #copy{background:transparent;color:var(--ink);border:2px solid var(--line);font-size:16px}
@@ -191,7 +197,7 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
   <h2>この内容でLINEに送ります</h2>
   <pre id="out"></pre>
   <div id="thumbs"></div>
-  <button type="button" class="btn" id="send">LINEで送信する</button>
+  <button type="button" class="btn" id="send">この内容で送信する</button>
   <p id="status" role="status"></p>
   <div id="fallback">
     <p id="imgnote">LINEアプリの外で開いているため、文章だけを送ります。参考画像は送信後にトークで送ってください。</p>
@@ -322,7 +328,7 @@ function calHTML(months,from,cell){
 const SNAPSHOT=[[12,21,'×'],[12,28,'×'],[1,4,'△'],[1,12,'〇'],[1,18,'〇'],[1,25,'〇'],[2,1,'〇'],[2,8,'〇'],[2,15,'〇'],[2,22,'〇']];
 const LIVE=!!GAS_URL;
 const LABEL={'〇':'〇 受付可','△':'△ 残りわずか','×':'× 完売'};
-let SLOTS={},pendingShip='';
+let SLOTS={},pendingShip='',pendingUse='';
 // 年が書かれていないので、今日から見て一番近い日付を当てはめる
 function toDate(m,d){
   const t=today();let dt=new Date(t.getFullYear(),m-1,d);
@@ -347,7 +353,7 @@ function loadSlots(done){
   if(!LIVE){setSlots(SNAPSHOT);done&&done();return}
   fetch(GAS_URL+'?action=slots&t='+Date.now()).then(r=>r.json())
     .then(list=>{setSlots(list);done&&done()})
-    .catch(()=>{$('ship').innerHTML='<option value="">空き状況を読み込めませんでした。ページを開き直してください</option>';$('go').disabled=false;$('go').textContent='入力内容を確認する'});
+    .catch(()=>{$('ship').innerHTML='<option value="">空き状況を読み込めませんでした。ページを開き直してください</option>';$('go').disabled=false;$('go').textContent='LINEで送信する'});
 }
 $('ship').addEventListener('change',drawCal);
 
@@ -362,6 +368,7 @@ function useRange(){
 }
 function drawCal(){
   const r=useRange();
+  if(r&&pendingUse){$('use').value=pendingUse;pendingUse=''}
   if(!r){
     $('use').value='';$('usehint').textContent='';$('picked').textContent='';
     $('cal').innerHTML=`<p class="wait">${!$('ship').value?'①の発送日':'配送先の都道府県'}を選ぶと、選べる日がカレンダーに表示されます。</p>`;
@@ -543,15 +550,18 @@ function check(){
 
 function build(){
   const s=pd($('ship').value),u=pd($('use').value),p=$('pref').value;
+  // 複数あって⑧で番号を使うときは、各項目の横にも番号を書く（例：（③-2））
+  const tagOn=q=>LS[q].length>1&&LS[q].some(c=>c.note.trim()||c.imgs.length);
+  const ref=(q,i)=>tagOn(q)?`（${lbl(q,i)}）`:'';
   // ③：サイズごとにまとめる
   let l3='不要';
   if(!off(3)){
     const g=groups3(),l=[];
-    g.forEach(gr=>{gr.idx.forEach(i=>l.push(`・${LS[3][i].v.trim()}`));l.push(`（${gr.size}${gr.idx.length}個${gr.idx.some(i=>LS[3][i].imgs.length)?'　参考画像有':''}）`)});
+    g.forEach(gr=>{gr.idx.forEach(i=>l.push(`・${LS[3][i].v.trim()}${ref(3,i)}`));l.push(`（${gr.size}${gr.idx.length}個${gr.idx.some(i=>LS[3][i].imgs.length)?'　参考画像有':''}）`)});
     if(g.length>1)l.push(`（③の合計${LS[3].length}個）`);
     l3='\n'+l.join('\n');
   }
-  const multi=(q,fmt)=>off(q)?'不要':LS[q].length===1?fmt(LS[q][0]):'\n'+LS[q].map(c=>'・'+fmt(c)).join('\n');
+  const multi=(q,fmt)=>off(q)?'不要':LS[q].length===1?fmt(LS[q][0]):'\n'+LS[q].map((c,i)=>'・'+fmt(c)+ref(q,i)).join('\n');
   // ③〜⑥のデザインのご希望は⑧にまとめる
   const notes=[3,4,5,6].flatMap(q=>off(q)?[]:order(q).filter(i=>LS[q][i].note.trim()||(q>3&&LS[q][i].imgs.length)).map(i=>`・${lbl(q,i)}${LS[q][i].note.trim()}${q>3?imgTxt(q,i):''}`));
   const memo=$('memo').value.trim();
@@ -571,7 +581,7 @@ function build(){
 $('f').addEventListener('submit',e=>{
   e.preventDefault();
   if(LIVE){const v=$('ship').value;$('go').disabled=true;$('go').textContent='空き状況を確認中…';
-    loadSlots(()=>{$('go').disabled=false;$('go').textContent='入力内容を確認する';
+    loadSlots(()=>{$('go').disabled=false;$('go').textContent='LINEで送信する';
       if(v&&!shipOk(v)){$('ship').value='';drawCal();err('q1','選んだ発送日は満枠になりました。別の日を選んでください');$('q1').scrollIntoView({behavior:'smooth',block:'center'});return}
       finish()});
     return}
@@ -630,7 +640,7 @@ async function upload(cvs){
 // LINEは一度に5件までしか送れないため、1回目は「文章＋画像4枚」、2回目以降は画像5枚ずつに分けて送る
 $('send').addEventListener('click',async()=>{
   const text=$('out').textContent;
-  $('send').disabled=true;
+  $('send').disabled=true;$('send').textContent='送信中…';
   try{
     const total=prepared.length;
     const batches=[prepared.slice(0,4)];
@@ -639,20 +649,20 @@ $('send').addEventListener('click',async()=>{
     for(let n=doneBatch;n<batches.length;n++){
       const cvs=batches[n];let msgs=n===0?[{type:'text',text}]:[];
       if(cvs.length){
-        $('status').textContent=`画像を準備しています…（${sentImgs+cvs.length}/${total}枚）`;
+        busy(`画像を準備しています（${sentImgs+cvs.length}/${total}枚）`);
         const urls=await upload(cvs);
         msgs=msgs.concat(urls.map(u=>({type:'image',originalContentUrl:u.original,previewImageUrl:u.preview})));
       }
       if(!msgs.length)continue;
-      $('status').textContent=total?`送信しています…（${sentImgs+cvs.length}/${total}枚）`:'送信しています…';
+      busy(total?`送信しています（${sentImgs+cvs.length}/${total}枚）`:'送信しています');
       await liff.sendMessages(msgs);
       sentImgs+=cvs.length;doneBatch=n+1;
     }
-    $('status').textContent='送信しました。ありがとうございます！';
-    setTimeout(()=>{try{liff.closeWindow()}catch(e){}},1500);
+    $('status').textContent='送信しました！ありがとうございます。';$('send').textContent='送信済み';
+    setTimeout(()=>{try{liff.closeWindow()}catch(e){}},2500);
   }catch(e){
     $('status').textContent=doneBatch?'途中で止まりました。もう一度押すと、残りの画像から送信します。':'送信できませんでした。電波の良い場所でもう一度お試しください。';
-    $('send').disabled=false;
+    $('send').disabled=false;$('send').textContent='この内容で送信する';
   }
 });
 
@@ -662,9 +672,54 @@ $('copy').addEventListener('click',async()=>{
   setTimeout(()=>$('copy').textContent='文章をコピー',2500);
 });
 
-function changed(){$('done').style.display='none'}
+// 送信中の表示（ぐるぐる＋お願いの文言）
+function busy(msg){$('status').innerHTML=`<span class="busy"><span class="spin" aria-hidden="true"></span><span>⏳ ${esc(msg)}…<br>「送信しました！」と表示されるまで、画面を閉じずにお待ちください。</span></span>`}
+
+// ===== 入力内容の自動保存：画面を閉じても消えず、送信後も残るので少し変えて再送できる =====
+const DK='sugarlab-draft';
+let db=null,saveT=null,restoring=false;
+const idb=()=>new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('no idb'));const r=indexedDB.open('sugarlab',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function kv(mode,fn){db=db||await idb();return new Promise((res,rej)=>{const t=db.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})}
+function snap(){return{ship:$('ship').value||pendingShip,pref:$('pref').value,use:$('use').value||pendingUse,budget:$('budget').value,memo:$('memo').value,orderer:$('orderer').value,
+  off:Object.fromEntries(Object.entries(OFF).map(([q,id])=>[q,$(id).checked])),LS:JSON.parse(JSON.stringify(LS)),img8:img8.slice()}}
+async function writeDraft(){const d=snap();
+  try{await kv('readwrite',st=>st.put(d,DK))}
+  catch(e){try{const t={...d,img8:[],LS:Object.fromEntries(Object.entries(d.LS).map(([q,a])=>[q,a.map(c=>({...c,imgs:[]}))]))};localStorage.setItem(DK,JSON.stringify(t))}catch(e2){}}}
+function saveDraft(now){if(restoring)return;clearTimeout(saveT);if(now)writeDraft();else saveT=setTimeout(writeDraft,400)}
+async function loadDraft(){let d=null;try{d=await kv('readonly',st=>st.get(DK))}catch(e){}
+  if(!d){try{d=JSON.parse(localStorage.getItem(DK)||'null')}catch(e){}}return d}
+function applyDraft(d){
+  restoring=true;
+  if(d.pref)$('pref').value=d.pref;
+  ['budget','memo','orderer'].forEach(k=>{if(d[k])$(k).value=d[k]});
+  [3,4,5,6].forEach(q=>{
+    if(d.LS&&Array.isArray(d.LS[q])&&d.LS[q].length)LS[q]=d.LS[q].map(c=>({...blank(),...c,imgs:Array.isArray(c.imgs)?c.imgs:[]}));
+    if(d.off&&OFF[q]){$(OFF[q]).checked=!!d.off[q];$('wrap'+q).style.display=d.off[q]?'none':''}
+    drawList(q);
+  });
+  if(Array.isArray(d.img8)){img8=d.img8;drawImg8()}
+  if(d.use)pendingUse=d.use;
+  if(d.ship)pendingShip=d.ship;
+  restoring=false;
+}
+const hasInput=d=>d&&(d.ship||d.pref||d.memo||d.orderer||[3,4,5,6].some(q=>d.LS&&d.LS[q]&&d.LS[q].some(c=>c.v||c.note||(c.imgs&&c.imgs.length))));
+$('clear').addEventListener('click',async()=>{
+  if(!confirm('入力した内容をすべて消して、最初から入力し直しますか？'))return;
+  clearTimeout(saveT);restoring=true;
+  try{await kv('readwrite',st=>st.delete(DK))}catch(e){}
+  try{localStorage.removeItem(DK)}catch(e){}
+  location.reload();
+});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveDraft(true)});
+addEventListener('pagehide',()=>saveDraft(true));
+
+function changed(){$('done').style.display='none';saveDraft()}
 $('f').addEventListener('input',changed);
-drawCal();loadSlots();
+(async()=>{
+  const d=await loadDraft().catch(()=>null);
+  if(hasInput(d)){applyDraft(d);$('restored').style.display='block'}
+  drawCal();loadSlots();
+})();
 }
 </script>
 </body>
