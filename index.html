@@ -310,7 +310,7 @@ const FEE={},DAYS={};
  [850,2,'茨城県,栃木県,群馬県,山梨県'],[950,2,'宮城県,福島県,山形県'],[1050,2,'岩手県,秋田県,青森県'],[1450,2,'北海道']
 ].forEach(([f,d,ps])=>ps.split(',').forEach(p=>{FEE[p]=f;DAYS[p]=d}));
 const yen=n=>n.toLocaleString('ja-JP')+'円';
-const ARR={1:'発送翌日〜お届け',2:'発送翌々日〜お届け'};
+const ARR={1:'お届け目安：発送の翌日〜',2:'お届け目安：発送の翌々日〜'};
 $('pref').insertAdjacentHTML('beforeend',P.map(p=>`<option value="${p}">${p}（送料${yen(FEE[p])}）${ARR[DAYS[p]]}</option>`).join(''));
 
 // カレンダー描画。from より前の週は表示しない
