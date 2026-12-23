@@ -77,6 +77,8 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
 .cal .e{min-height:46px}
 .legend{font-size:13px;color:var(--sub);margin:8px 0 0}
 .picked{margin:10px 0 0;font-weight:700}
+.usenote{font-size:14px;margin:0 0 8px;padding:10px 12px;border-radius:12px;background:var(--bg);border-left:4px solid var(--acc)}
+.usenote b{color:var(--acc)}
 .wait{padding:14px;border-radius:12px;background:var(--bg);color:var(--sub);font-size:14px;margin:6px 0 0}
 </style>
 <p id="restored">前回の入力内容を表示しています。<button type="button" id="clear">最初から入力し直す</button></p>
@@ -94,7 +96,8 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
     <label class="f" for="pref">配送先の都道府県</label>
     <select id="pref"><option value="">選択してください</option></select>
     <p class="hint" style="margin-top:6px">※一部離島は別途料金がかかります。</p>
-    <label class="f">ご使用予定日</label>
+    <label class="f">ご使用予定日（クッキーをお使いになる日）</label>
+    <p class="usenote">パーティーやお祝いなど、クッキーをお使いになる日を選んでください。<b>お届け日ではありません。</b>お届け日は、お支払い後にお客様ご自身で設定していただきます。</p>
     <p class="hint" id="usehint"></p>
     <input type="hidden" id="use">
     <div class="cal" id="cal"></div>
@@ -176,6 +179,9 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
 <style>
 #done{display:none;margin-top:18px;background:var(--card);border:2px solid var(--mint);border-radius:18px;padding:18px}
 #done h2{margin:0 0 8px;font-size:22px;line-height:1.2}
+#usecheck{margin:0 0 12px;padding:12px;border-radius:12px;border:2px solid var(--acc);background:var(--bg);font-weight:700}
+#usecheck big{display:block;font-size:20px;color:var(--acc)}
+#usecheck small{display:block;margin:4px 0 0;font-size:13px;color:var(--sub)}
 #done pre{white-space:pre-wrap;word-break:break-word;font:inherit;background:var(--bg);border-radius:12px;padding:14px;margin:0 0 14px}
 #imgnote{display:none;background:var(--bg);border-left:4px solid var(--acc);border-radius:8px;padding:10px 12px;margin:0 0 14px;font-size:14px;font-weight:700}
 #line,#send{background:#06c755;color:#fff;margin-bottom:10px}
@@ -195,6 +201,7 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
 </style>
 <section id="done" aria-live="polite">
   <h2>この内容でLINEに送ります</h2>
+  <p id="usecheck"></p>
   <pre id="out"></pre>
   <div id="thumbs"></div>
   <button type="button" class="btn" id="send">この内容で送信する</button>
@@ -377,13 +384,13 @@ function drawCal(){
   const[min,max]=r,a=ymd(min),b=ymd(max);
   if($('use').value&&($('use').value<a||$('use').value>b))$('use').value='';
   const u=$('use').value;
-  $('usehint').textContent=`${md(min)}〜${md(max)}の間で選べます。選択できる日程であればお届け可能です。`;
+  $('usehint').textContent=`${md(min)}〜${md(max)}の間で選べます。`;
   const months=[];
   const ship=pd($('ship').value),sk=ymd(ship);
   for(let m=new Date(ship.getFullYear(),ship.getMonth(),1);m<=max;m=new Date(m.getFullYear(),m.getMonth()+1,1))months.push(m);
   $('cal').innerHTML=calHTML(months,ship,dt=>{const k=ymd(dt);return k===sk?{ok:false,cls:'ship',sub:'発送日',label:' 発送日'}:{ok:k>=a&&k<=b,on:k===u}})
     +'<p class="legend"><span style="color:var(--mint);font-weight:900">■</span> 発送日　黒い日は選べません</p>';
-  $('picked').textContent=u?`選択中：${wd(pd(u))}`:'';
+  $('picked').textContent=u?`ご使用予定日：${wd(pd(u))}`:'';
 }
 $('cal').addEventListener('click',e=>{
   const bt=e.target.closest('button[data-d]');if(!bt||bt.disabled)return;
@@ -568,7 +575,7 @@ function build(){
   const i8=img8.length?`（画像${img8.map((u,j)=>lbl8(j)).join('、')}）`:'';
   return ['●フルオーダークッキー●',
     `①${wd(s)}`,
-    `②${md(u)}${p}（送料${yen(FEE[p])}）`,
+    `②ご使用予定日：${wd(u)}　配送先：${p}（送料${yen(FEE[p])}）`,
     `③${l3}`,
     `④${multi(4,c=>`${c.v.trim()}　${c.sex}`)}`,
     `⑤${multi(5,c=>fw(c.v.trim())+(c.stick?'（棒付き）':''))}`,
@@ -591,6 +598,7 @@ function finish(){
   if(!check()){$('done').style.display='none';document.querySelector('.bad')?.scrollIntoView({behavior:'smooth',block:'center'});return}
   const t=build();
   $('out').textContent=t;
+  $('usecheck').innerHTML=`ご使用予定日<big>${wd(pd($('use').value))}</big><small>※お届け日ではありません。お間違いないかご確認ください。</small>`;
   showPreview();
   $('line').href=`https://line.me/R/oaMessage/${encodeURIComponent(LINE_ID)}/?${encodeURIComponent(t)}`;
   $('done').style.display='block';
