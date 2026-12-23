@@ -442,7 +442,7 @@ function drawList(q){
         ${c.imgs.map((u,j)=>`<span class="pic"><i data-tag="${i}" data-j="${j}">${imgLbl(q,i,j)}（${Q[q].s}）</i><img src="${u}" alt="${Q[q].t}${i+1}個目の参考画像${j+1}"></span><button type="button" class="x" data-rm="${i}" data-j="${j}">外す</button>`).join('')}
         <button type="button" class="up" data-pick="${i}">${c.imgs.length?'＋ 画像を追加':'参考画像を追加（任意）'}</button>
       </div>
-      <label class="f" for="n${q}_${i}">デザインのご希望（任意）</label>
+      <label class="f" for="n${q}_${i}">${Q[q].g}デザインのご希望（任意）</label>
       <textarea id="n${q}_${i}" data-k="note" placeholder="${Q[q].ph}">${esc(c.note)}</textarea>
     </div>`).join('');
 }
