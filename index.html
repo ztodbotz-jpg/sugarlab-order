@@ -81,7 +81,7 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
 .usenote b{color:var(--acc)}
 .wait{padding:14px;border-radius:12px;background:var(--bg);color:var(--sub);font-size:14px;margin:6px 0 0}
 </style>
-<p id="restored">前回の入力内容を表示しています。<button type="button" id="clear">最初から入力し直す</button></p>
+<style>#modebar{display:none;margin:0 0 14px;padding:14px 16px;border-radius:16px;font-size:15px;line-height:1.6}#modebar.shop{display:block;background:light-dark(#fff6d8,#3a3016);border:3px solid #f0a500}#modebar.fix{display:block;background:var(--bg);border:3px solid var(--acc)}#modebar b{display:block;font-size:17px;margin-bottom:2px}#shopbox{display:none;margin:0 0 12px;padding:14px;border-radius:14px;background:light-dark(#fff6d8,#3a3016);border:3px solid #f0a500}#shopbox p{margin:0 0 8px;font-weight:700}#shopbox input{width:100%;font:inherit;font-size:15px;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin:0 0 10px}#shopbox button{margin:0 0 8px;font-size:16px;padding:12px}#shopbox .c1{background:var(--acc);color:#fff}#shopbox .c2{background:transparent;border:2px solid var(--acc);color:var(--acc)}#shopbox small{display:block;color:var(--sub);font-size:13px}</style><div id="modebar" role="status"></div><p id="restored">前回の入力内容を表示しています。<button type="button" id="clear">最初から入力し直す</button></p>
 <form id="f" novalidate>
   <fieldset id="q1">
     <legend>① 発送希望日<span class="req">必須</span></legend>
@@ -201,7 +201,7 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-off
 </style>
 <section id="done" aria-live="polite">
   <h2>この内容でLINEに送ります</h2>
-  <p id="usecheck"></p>
+  <p id="usecheck"></p><div id="shopbox"><p>修正版のURLができました。お客様とのトーク（手動チャット）に貼って送ってください。</p><input id="fixurl" readonly aria-label="修正版のURL"><button type="button" class="c1" id="copymsg">案内文ごとコピーする</button><button type="button" class="c2" id="copyurl">URLだけコピーする</button><small>お客様がタップすると修正済みのフォームが開き、確認して送信すると、正しい形式の文章と画像がトークに届きます。</small></div>
   <pre id="out"></pre>
   <div id="thumbs"></div>
   <button type="button" class="btn" id="send">この内容で送信する</button>
@@ -597,7 +597,7 @@ $('f').addEventListener('submit',e=>{
 function finish(){
   if(!check()){$('done').style.display='none';document.querySelector('.bad')?.scrollIntoView({behavior:'smooth',block:'center'});return}
   const t=build();
-  $('out').textContent=t;
+  $('out').textContent=t;if(MODE==='shop'){$('done').querySelector('h2').textContent='修正版の内容';$('usecheck').innerHTML=`ご使用予定日<big>${wd(pd($('use').value))}</big>`;showPreview().then(()=>{$('send').style.display='none';$('fallback').style.display='none'});$('done').style.display='block';$('shopbox').style.display='none';$('go').disabled=true;$('go').textContent='修正版を作成中…';saveFix().then(id=>{$('fixurl').value=`https://liff.line.me/${LIFF_ID||'2013359546-WeK8vv5h'}?fix=${id}`;$('shopbox').style.display='block';$('shopbox').scrollIntoView({behavior:'smooth',block:'start'})}).catch(()=>{$('status').textContent='修正版を保存できませんでした。もう一度お試しください。'}).finally(()=>{$('go').disabled=false;$('go').textContent='修正版を作成する'});return}
   $('usecheck').innerHTML=`ご使用予定日<big>${wd(pd($('use').value))}</big><small>※お届け日ではありません。お間違いないかご確認ください。</small>`;
   showPreview();
   $('line').href=`https://line.me/R/oaMessage/${encodeURIComponent(LINE_ID)}/?${encodeURIComponent(t)}`;
@@ -606,7 +606,7 @@ function finish(){
 }
 
 // ===== LIFF：注文文と番号入り画像をトークに送る =====
-let inLiff=false,prepared=[],doneBatch=0;
+let inLiff=false,prepared=[],doneBatch=0,sentOrderId='';const EDIT_BASE='https://ztodbotz-jpg.github.io/sugarlab-order/';
 if(LIFF_ID&&window.liff){
   liff.init({liffId:LIFF_ID}).then(()=>{
     const ctx=liff.getContext&&liff.getContext();
@@ -633,7 +633,7 @@ function labeled(url,label){
     x.fillStyle='#fff';x.fillRect(0,0,W,h+band);x.drawImage(im,Math.round((W-w)/2),band,w,h);badge(x,label,fs);res(cv)};im.onerror=rej;im.src=url});
 }
 async function showPreview(){
-  $('thumbs').innerHTML='';$('status').textContent='';$('send').disabled=false;doneBatch=0;
+  $('thumbs').innerHTML='';$('status').textContent='';$('send').disabled=false;doneBatch=0;sentOrderId='';
   prepared=await Promise.all(imgItems().map(it=>labeled(it.url,it.label)));
   $('thumbs').innerHTML=prepared.map((c,i)=>`<img src="${c.toDataURL('image/jpeg',.7)}" alt="参考画像${i+1}">`).join('');
   $('send').style.display=inLiff?'block':'none';
@@ -647,10 +647,14 @@ async function upload(cvs){
 }
 // LINEは一度に5件までしか送れないため、1回目は「文章＋画像4枚」、2回目以降は画像5枚ずつに分けて送る
 $('send').addEventListener('click',async()=>{
-  const text=$('out').textContent;
+  let text=$('out').textContent;
   $('send').disabled=true;$('send').textContent='送信中…';
   try{
-    const total=prepared.length;
+    /* 入力内容を保存して、お店用の修正URLを文章の最後に付ける（保存できなくても送信は続ける） */if(doneBatch===0&&GAS_URL&&!sentOrderId){busy('送信の準備をしています');try{const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'saveorder',data:snap()})});const j=await r.json();if(j.ok)sentOrderId=j.id}catch(e){}}if(sentOrderId)text+=`
+
+――――――――
+【お店用】修正URL
+${EDIT_BASE}?edit=${sentOrderId}`;const total=prepared.length;
     const batches=[prepared.slice(0,4)];
     for(let i=4;i<total;i+=5)batches.push(prepared.slice(i,i+5));
     let sentImgs=batches.slice(0,doneBatch).reduce((a,b)=>a+b.length,0);
@@ -693,7 +697,7 @@ function snap(){return{ship:$('ship').value||pendingShip,pref:$('pref').value,us
 async function writeDraft(){const d=snap();
   try{await kv('readwrite',st=>st.put(d,DK))}
   catch(e){try{const t={...d,img8:[],LS:Object.fromEntries(Object.entries(d.LS).map(([q,a])=>[q,a.map(c=>({...c,imgs:[]}))]))};localStorage.setItem(DK,JSON.stringify(t))}catch(e2){}}}
-function saveDraft(now){if(restoring)return;clearTimeout(saveT);if(now)writeDraft();else saveT=setTimeout(writeDraft,400)}
+function saveDraft(now){if(restoring||MODE)return;clearTimeout(saveT);if(now)writeDraft();else saveT=setTimeout(writeDraft,400)}
 async function loadDraft(){let d=null;try{d=await kv('readonly',st=>st.get(DK))}catch(e){}
   if(!d){try{d=JSON.parse(localStorage.getItem(DK)||'null')}catch(e){}}return d}
 function applyDraft(d){
@@ -721,11 +725,13 @@ $('clear').addEventListener('click',async()=>{
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveDraft(true)});
 addEventListener('pagehide',()=>saveDraft(true));
 
-function changed(){$('done').style.display='none';saveDraft()}
+/* 修正モード：?edit=注文番号（お店用）／?fix=修正版番号（お客様用） */const QP=new URLSearchParams(location.search);{const st=QP.get('liff.state');if(st&&st.includes('?'))new URLSearchParams(st.split('?')[1]).forEach((v,k)=>QP.set(k,v))}const MODE=QP.get('edit')?'shop':QP.get('fix')?'fix':'';const DEMO={ship:'2027-01-04',pref:'大阪府',use:'2027-01-07',budget:'6500',memo:'おまかせ',orderer:'富永健太',off:{3:false,4:false,5:false,6:false},LS:{3:[{v:'ミャクミャク',size:'顔のみ',sex:'',stick:false,note:'ズバリ',imgs:[]}],4:[{v:'PIYORIN',size:'',sex:'男の子',stick:false,note:'',imgs:[]}],5:[{v:'15',size:'',sex:'',stick:false,note:'',imgs:[]}],6:[{v:'ハッピーバースデー',size:'',sex:'',stick:false,note:'',imgs:[]}]},img8:[]};async function loadOrder(kind,id){if(id==='demo'){const d=JSON.parse(JSON.stringify(DEMO));if(window.GUIDE_IMG)d.LS[3][0].imgs=[window.GUIDE_IMG.ok];return d}const r=await fetch(GAS_URL+'?action=get&kind='+kind+'&id='+encodeURIComponent(id));const j=await r.json();if(!j.ok)throw new Error(j.error||'get');return j.data}async function saveFix(){const d=snap();if(QP.get('edit')==='demo')return 'demo';const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'savefix',order:QP.get('edit'),data:d})});const j=await r.json();if(!j.ok)throw new Error(j.error||'save');return j.id}function setupMode(){const mb=$('modebar');if(MODE==='shop'){mb.className='shop';mb.innerHTML=`<b>🛠 お店用の修正画面</b>注文番号：${esc(QP.get('edit'))}<br>内容を直して、いちばん下の「修正版を作成する」を押してください。お客様には、まだ何も送られません。`;$('go').textContent='修正版を作成する'}if(MODE==='fix'){mb.className='fix';mb.innerHTML=`<b>Sugar LABで内容を修正しました</b>修正後の内容が入っています。ご確認のうえ、いちばん下の「LINEで送信する」を押してください。`}}$('copyurl').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('fixurl').value);$('copyurl').textContent='コピーしました'}catch{$('fixurl').select()}setTimeout(()=>$('copyurl').textContent='URLだけコピーする',2500)});$('copymsg').addEventListener('click',async()=>{const t=`ご注文内容を一部修正いたしました。
+下のURLをタップして内容をご確認のうえ、「LINEで送信する」を押してください。
+${$('fixurl').value}`;try{await navigator.clipboard.writeText(t);$('copymsg').textContent='コピーしました'}catch{$('fixurl').select()}setTimeout(()=>$('copymsg').textContent='案内文ごとコピーする',2500)});function changed(){$('done').style.display='none';$('shopbox').style.display='none';if(!MODE)saveDraft()}
 $('f').addEventListener('input',changed);
 (async()=>{
-  const d=await loadDraft().catch(()=>null);
-  if(hasInput(d)){applyDraft(d);$('restored').style.display='block'}
+  setupMode();if(MODE){try{const d=await loadOrder(MODE==='shop'?'order':'fix',QP.get(MODE==='shop'?'edit':'fix'));applyDraft(d)}catch(e){$('modebar').innerHTML+='<br><b style="color:var(--err)">内容を読み込めませんでした。URLをご確認ください。</b>'}}else{const d=await loadDraft().catch(()=>null);
+  if(hasInput(d)){applyDraft(d);$('restored').style.display='block'}}
   drawCal();loadSlots();
 })();
 }
